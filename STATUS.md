@@ -19,9 +19,8 @@ Personal knowledge retention PWA foundation is implemented and deployed through 
 ## Verification
 - Automated: 12 Node domain tests, 5 Python static checks and JS syntax checks pass.
 - npm run build succeeds and copies 8 PWA assets.
-- Latest main commit: d37df61f45a896acaee5eb52b091478edcb36051.
-- GitHub Actions run 50921566090 completed successfully, including test, build and Pages deployment.
-- Live browser previously loaded the Pages app, imported the 11-card example, showed the library, resumed a session, revealed an answer and advanced on Good. The final dashboard due/new correction is covered by automated tests and included in the successful deployment; that exact Home view was not reopened after the final change.
+- GitHub Actions test, build and Pages deployment succeeded for the current code; the status-only documentation refresh is being published.
+- Live browser loaded the Pages app, imported the 11-card example, showed the library, resumed a session, revealed an answer and advanced on Good. The dashboard due/new correction is automated-tested and deployed; its final Home view was not reopened after that correction.
 - Physical Android acceptance for this knowledge app has not been done. Earlier ten tests applied to the feasibility shell.
 
 ## Known limitations
