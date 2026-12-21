@@ -1,0 +1,1 @@
+{"name":"recall-pwa-feasibility","version":"0.2.0","private":true,"type":"module","scripts":{"dev":"python3 -m http.server 4173 -d .","build":"python3 scripts/build.py","serve:dist":"python3 -m http.server 4173 -d dist","test":"python3 -m unittest discover -s tests -v"}}
