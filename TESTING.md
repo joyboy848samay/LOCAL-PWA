@@ -21,4 +21,4 @@ After Pages deploys, open the published URL in Android Chrome and verify:
 Physical acceptance results must be added by the user. The earlier ten tests were against the feasibility shell, not this knowledge app.
 
 ## Latest live browser check
-The deployed Pages app loaded at the repository project path. The example file passed preview and was imported into browser-local IndexedDB; the library displayed its concept and 11 cards. The first answer-reveal click found a stale in-memory session refresh defect; it was corrected in source. The follow-up deployment and live retest are pending.
+The deployed Pages app loaded at the repository project path. The example file passed preview and was imported into browser-local IndexedDB; the library displayed its concept and 11 cards. The first answer-reveal click found a stale in-memory session refresh defect; after the fix, answer reveal worked, session resume restored progress, and Good advanced to the next card. The live browser check preceded the due/new dashboard fix. Automated tests now confirm new cards are not counted as due; the updated Home is awaiting deployment and browser confirmation.

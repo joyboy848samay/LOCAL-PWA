@@ -17,10 +17,10 @@ Personal knowledge retention foundation is implemented and deployed through the 
 - Static Pages build with relative paths and offline app-shell cache.
 
 ## Verification
-- Automated: 11 Node domain tests and 5 Python static checks pass.
+- Automated: 12 Node domain tests and 5 Python static checks pass.
 - npm run build succeeds and copies 8 PWA assets.
 - GitHub Actions test/build/deploy completed successfully for commit 6b5cb302b28eb368cc72af9af5a2eca36b55f87c.
-- Live browser loaded the Pages app, imported the example (11 cards), and displayed the concept/library. The first reveal interaction exposed stale in-memory session rendering; source fix is made and redeploy/retest is active.
+- Live browser loaded the Pages app, imported the example (11 cards), and displayed the concept/library. A stale in-memory reveal/pause state was fixed and live rechecked; rating advanced to the next card. A final due/new dashboard classification correction is being tested and pushed.
 - Physical Android acceptance for this knowledge app has not been done. The previous ten tests applied to the feasibility shell.
 
 ## Known limitations
@@ -30,4 +30,4 @@ Personal knowledge retention foundation is implemented and deployed through the 
 - Backup is plain JSON and local storage can still be cleared by browser/device policy.
 
 ## Next
-Verify correction deployment and review/backup flows in browser, then ask user for Android acceptance on the live app.
+Push and deploy due/new classification correction; verify live Home stats. Ask user for Android acceptance on the live app.
