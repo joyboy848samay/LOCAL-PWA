@@ -19,3 +19,6 @@ After Pages deploys, open the published URL in Android Chrome and verify:
 10. Check phone keyboard, dark appearance, safe areas and touch targets.
 
 Physical acceptance results must be added by the user. The earlier ten tests were against the feasibility shell, not this knowledge app.
+
+## Latest live browser check
+The deployed Pages app loaded at the repository project path. The example file passed preview and was imported into browser-local IndexedDB; the library displayed its concept and 11 cards. The first answer-reveal click found a stale in-memory session refresh defect; it was corrected in source. The follow-up deployment and live retest are pending.

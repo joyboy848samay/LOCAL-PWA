@@ -3,30 +3,31 @@
 Updated: 2026-12-21
 
 ## Current milestone
-First personal knowledge application is in progress on top of the existing dependency-free GitHub Pages pipeline. Core UI, schema validation, IndexedDB model, timers, scheduler and backup paths are implemented in source. Complete verification, source push and deployment for this milestone remain.
+Personal knowledge retention foundation is implemented and deployed through the existing Pages pipeline. The project is ready for user testing, with known limits below.
 
-## Implemented in source
-- Schema v1 and validation for 11 interaction templates.
-- Import preview and duplicate/conflict classification.
-- Per-card SM-2-style schedules; due/new/weak/mixed session selection.
-- IndexedDB concepts/cards/reviews/sessions/settings; transactions and backup validation/restore.
-- Home, Review, Library, Import and Settings views.
-- Card and session deadlines with timestamp-based pause/recovery.
-- Project-relative app and service-worker paths.
+## Implemented
+- Versioned concept/card schema and bounded JSON validation for 11 interactions.
+- Import paste/file, preview, exact duplicate detection, conflict replacement preserving schedule, transaction commit.
+- IndexedDB v2 concepts/cards/reviews/sessions/settings.
+- Dashboard with due/new/weak/mixed sessions; library search, concept detail, related concepts, edit/delete.
+- Active recall, typed/command, MCQ, fill blank, sequence, matching, diagram, scenario and artifact card templates.
+- Per-card reveal timer and separate timestamp-based session timer/recovery.
+- Per-card SM-2-style schedule, feedback and Again/Hard/Good/Easy ratings.
+- Full JSON backup export and schema/reference validation before atomic restore.
+- Static Pages build with relative paths and offline app-shell cache.
 
-## Latest check
-- Domain tests: 8 pass.
-- Static checks: 5 pass.
-- - Node syntax and domain tests: 11 pass.
-- Python static checks: 5 pass.
-- npm run build: passed; dist contains 8 static app assets.
-- Browser runtime / new Android acceptance: not performed.
-- No knowledge-app milestone pushed or deployed yet.
-- Phone acceptance applies only to the previous feasibility shell, not this application.
+## Verification
+- Automated: 11 Node domain tests and 5 Python static checks pass.
+- npm run build succeeds and copies 8 PWA assets.
+- GitHub Actions test/build/deploy completed successfully for commit 6b5cb302b28eb368cc72af9af5a2eca36b55f87c.
+- Live browser loaded the Pages app, imported the example (11 cards), and displayed the concept/library. The first reveal interaction exposed stale in-memory session rendering; source fix is made and redeploy/retest is active.
+- Physical Android acceptance for this knowledge app has not been done. The previous ten tests applied to the feasibility shell.
 
-## Next actions
-1. Fix syntax/runtime issues and run build and tests.
-2. Validate example JSON and backup handling, add regression tests.
-3. Push relevant app/docs files through GitHub connector.
-4. Verify the Actions deployment result and remote app assets.
-5. Ask user to perform Android acceptance for the knowledge app after it is deployed.
+## Known limitations
+- SM-2-style variant is intentionally simple; interval parameters are not claimed optimal.
+- Browser runtime IndexedDB transaction/migration tests are not automated in Node.
+- Card/category editing covers prompt, answer, explanation and category; structured fields such as MCQ choices/diagram edges are currently changed by re-import, not the editor.
+- Backup is plain JSON and local storage can still be cleared by browser/device policy.
+
+## Next
+Verify correction deployment and review/backup flows in browser, then ask user for Android acceptance on the live app.
