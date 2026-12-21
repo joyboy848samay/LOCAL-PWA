@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "concepts": [
+    {
+      "domain": "Networking",
+      "topic": "TCP",
+      "name": "TCP connection basics",
+      "explanation": "TCP provides a reliable, ordered byte stream between applications. Each card tests a distinct facet and keeps an independent review schedule.",
+      "relatedConcepts": [
+        "UDP datagrams"
+      ],
+      "cards": [
+        {
+          "category": "definition",
+          "interaction": "active_recall",
+          "prompt": "What does TCP provide to applications?",
+          "answer": "A reliable, ordered byte stream between endpoints.",
+          "explanation": "TCP handles sequencing, retransmission and flow control."
+        },
+        {
+          "category": "purpose",
+          "interaction": "short_answer",
+          "prompt": "Why choose TCP rather than UDP?",
+          "answer": "When reliable, ordered delivery is needed.",
+          "acceptedAnswers": [
+            "When reliable ordered delivery is needed."
+          ]
+        },
+        {
+          "category": "mechanism",
+          "interaction": "sequence",
+          "prompt": "Put the handshake messages in order.",
+          "answer": "SYN \u2192 SYN-ACK \u2192 ACK",
+          "steps": [
+            "SYN",
+            "SYN-ACK",
+            "ACK"
+          ]
+        },
+        {
+          "category": "technical_detail",
+          "interaction": "fill_blank",
+          "prompt": "TCP tracks byte position with the ____ number.",
+          "answer": "sequence",
+          "acceptedAnswers": [
+            "sequence number"
+          ]
+        },
+        {
+          "category": "command",
+          "interaction": "command",
+          "prompt": "Linux command to list listening TCP sockets with process names?",
+          "answer": "ss -ltnp",
+          "code": "ss -ltnp",
+          "acceptedAnswers": [
+            "sudo ss -ltnp"
+          ]
+        },
+        {
+          "category": "comparison",
+          "interaction": "mcq_single",
+          "prompt": "Which flag commonly starts a TCP handshake?",
+          "answer": "SYN",
+          "options": [
+            "SYN",
+            "FIN",
+            "RST"
+          ],
+          "correct": [
+            "SYN"
+          ]
+        },
+        {
+          "category": "misconception",
+          "interaction": "mcq_multi",
+          "prompt": "Which statements about TCP are correct?",
+          "answer": "TCP is a byte stream and can retransmit data.",
+          "options": [
+            "TCP is a byte stream.",
+            "TCP preserves send() message boundaries.",
+            "TCP can retransmit data."
+          ],
+          "correct": [
+            "TCP is a byte stream.",
+            "TCP can retransmit data."
+          ]
+        },
+        {
+          "category": "practical_application",
+          "interaction": "scenario",
+          "prompt": "Repeated SYN packets get no SYN-ACK. Give two investigation directions.",
+          "answer": "Check whether the service is listening/reachable and inspect filtering or routing along the path.",
+          "explanation": "A capture point and topology affect what can be inferred."
+        },
+        {
+          "category": "interpretation",
+          "interaction": "artifact",
+          "prompt": "Interpret this output.",
+          "answer": "Likely an initial TCP SYN with no application payload.",
+          "code": "Flags [S], seq 1000, length 0"
+        },
+        {
+          "category": "technical_detail",
+          "interaction": "matching",
+          "prompt": "Match each TCP flag with its common role.",
+          "answer": "SYN starts; ACK acknowledges; FIN requests orderly close.",
+          "pairs": [
+            [
+              "SYN",
+              "Start connection"
+            ],
+            [
+              "ACK",
+              "Acknowledge data"
+            ],
+            [
+              "FIN",
+              "Request orderly close"
+            ]
+          ]
+        },
+        {
+          "category": "technical_detail",
+          "interaction": "diagram",
+          "prompt": "Reconstruct the client/server connection opening.",
+          "answer": "Client SYN \u2192 server; server SYN-ACK \u2192 client; client ACK \u2192 server.",
+          "nodes": [
+            {
+              "id": "client",
+              "label": "Client"
+            },
+            {
+              "id": "server",
+              "label": "Server"
+            }
+          ],
+          "edges": [
+            {
+              "from": "client",
+              "to": "server"
+            },
+            {
+              "from": "server",
+              "to": "client"
+            },
+            {
+              "from": "client",
+              "to": "server"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

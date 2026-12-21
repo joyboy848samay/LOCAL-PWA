@@ -1,11 +1,22 @@
-# Recall PWA feasibility probe
+# Recall · Personal Knowledge Retention
 
-A tiny mobile-first, local-first PWA feasibility test. It stores sample thoughts in browser IndexedDB, lists and deletes them, shows connectivity/storage/service-worker status, and caches its static shell for offline use. It is not the Recall learning application.
+A local-first Android-friendly PWA for importing knowledge distilled from AI conversations and revisiting it with independent revision cards. User data stays in this browser profile; no account, backend, sync, or AI API is used.
 
-## Local checks
+## Run checks/build
 
-No npm dependencies are required. Run `npm run build` and `npm test`.
+Requires Node.js and Python 3. No npm packages are installed or required.
 
-GitHub Pages project-relative paths are used for the manifest, app assets, and service worker. On push to `main`, `.github/workflows/pages.yml` builds the static site and deploys it to GitHub Pages. Enable Pages for the repository with GitHub Actions as the deployment source if needed.
+- npm test
+- npm run build
 
-After the Pages workflow succeeds, open the deployment URL on Android Chrome, install from the browser menu, save a sample, close/reopen, and test again in airplane mode. This is only a storage/offline feasibility app; it does not sync data across browsers or devices.
+GitHub Pages uses project-relative URLs. The workflow in .github/workflows/pages.yml runs tests, builds dist/, and deploys it after pushes to main.
+
+## Import
+
+Use schemaVersion 1 JSON with concepts and nested cards. See PROJECT.md and docs/example-cards-v1.json. Paste from clipboard or select a local file, preview, then confirm. Exact duplicates are skipped; changed-answer conflicts preserve the existing schedule when replaced.
+
+## Local data
+
+IndexedDB stores concepts, cards, review history, settings and unfinished session deadlines. Back up from Settings. Browser site data clearing can delete local knowledge; exported JSON is portable, but Recall does not sync it.
+
+The scheduler is a small SM-2-style variant, described with its limits in PROJECT.md. This product is separate from the earlier feasibility-shell acceptance tests; see TESTING.md for the new app's manual Android checklist.
