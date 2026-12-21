@@ -1,12 +1,20 @@
 # Testing and acceptance
 
-## Automated commands
-Run npm run build then npm test. The test script checks JS syntax, runs pure schema/scheduling/session unit tests and Python static checks. These checks do not prove runtime browser IndexedDB behavior.
+## Automated verification
 
-Current coverage: schema and malformed input, card interaction structure, duplicates/conflicts, schedule grades, session priority, relative Pages paths, DB transaction presence and safe DOM rendering. Runtime transaction/migration and all-screen interaction automation remain to be added.
+Latest commands run locally and successfully:
+- npm test — 12 Node domain tests pass, then 5 Python static checks pass. This also runs node --check on app.js, model.js and storage.js.
+- npm run build — passed; dist contains 8 app shell/module assets.
+
+GitHub Actions run 50921566090 for commit d37df61f45a896acaee5eb52b091478edcb36051 completed successfully. It ran npm test, npm run build, uploaded the Pages artifact and deployed it.
+
+Unit checks cover JSON schema/malformed data, all interaction schemas, duplicate/conflict handling, schedule grades, mixed session selection, new-vs-due distinctions, timer arithmetic, example JSON and backup validation. Static checks cover IndexedDB transactions, safe text nodes, app shell assets and project-relative Pages paths.
+
+Live browser checks performed before the final dashboard-only correction: deployed app load, example file import preview and commit, concept/library view, session resume, answer reveal, Good rating and advance. The final dashboard distinction passed automated tests and is on the successfully deployed commit, but its live Home view was not reopened after that final change.
 
 ## Android acceptance checklist
-After Pages deploys, open the published URL in Android Chrome and verify:
+
+Open the deployed app at https://joyboy848samay.github.io/LOCAL-PWA/ in Android Chrome and verify:
 1. Home, Review, Library, Import navigation and responsive layout.
 2. Import example JSON, inspect preview, confirm, reload and check persistence.
 3. Try every card interaction; reveal answers and rate Again/Hard/Good/Easy.
@@ -18,7 +26,4 @@ After Pages deploys, open the published URL in Android Chrome and verify:
 9. Confirm browser restart persistence; note clearing site data removes data.
 10. Check phone keyboard, dark appearance, safe areas and touch targets.
 
-Physical acceptance results must be added by the user. The earlier ten tests were against the feasibility shell, not this knowledge app.
-
-## Latest live browser check
-The deployed Pages app loaded at the repository project path. The example file passed preview and was imported into browser-local IndexedDB; the library displayed its concept and 11 cards. The first answer-reveal click found a stale in-memory session refresh defect; after the fix, answer reveal worked, session resume restored progress, and Good advanced to the next card. The live browser check preceded the due/new dashboard fix. Automated tests now confirm new cards are not counted as due; the updated Home is awaiting deployment and browser confirmation.
+The user has not yet completed these tests for the knowledge app. The earlier ten tests were against the feasibility shell.
