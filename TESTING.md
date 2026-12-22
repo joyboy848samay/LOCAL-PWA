@@ -1,5 +1,16 @@
 # Testing and acceptance
 
+## GitHub Pages combined preview deployment — 2026-12-22
+
+- Local `npm test`: PASS (30 Node tests, 7 Python static checks); `node --check tests/browser/verify_pages.mjs`: PASS.
+- Local `npm run build` and `scripts/assemble_pages.py`: PASS. The combined output contains production at the site root and development under `preview/`; assembly rejects a production worker that does not bypass the preview path.
+- GitHub Actions run [51019271992](https://github.com/joyboy848samay/LOCAL-PWA/actions/runs/51019271992), after one test-harness correction, passed production and development tests/builds and Chromium checks for both paths' project-relative assets, manifest identity, service-worker script/scope, cache name, IndexedDB name, and offline reload. The verified combined artifact was uploaded and deployed.
+- Live cloud browser opened both production and preview URLs. Production still displayed its existing concept/card counts and unfinished session. A preview-only import appeared in the preview library and did not appear on production. The preview manifest was served as `Recall Preview` with relative start/scope values.
+- The artifact-level Chromium test simulated offline reload on both deployed artifact paths before upload. The cloud browser did not itself have network-offline emulation enabled; physical Android offline acceptance remains the owner's test.
+- An earlier dev-branch deployment attempt failed because GitHub Pages environment protection disallows `codex/recall-product-spec`. The production run succeeded; workflow deployments are now gated to `main`, while development pushes still build/test. To publish later dev changes, dispatch the Pages workflow from `main`.
+- No application source was merged into `main`; its existing IndexedDB database name and user data were not changed. Production service-worker code only bypasses `/preview/` requests.
+- Physical Android acceptance is pending.
+
 ## Latest local engineering verification
 
 - `npm test` — PASS, exit 0: syntax checks, 30 Node tests, 6 Python static tests. This run includes the MCQ raw-array regression and matching live-counter static assertions.
