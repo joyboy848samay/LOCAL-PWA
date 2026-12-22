@@ -15,7 +15,7 @@ class PwaTests(unittest.TestCase):
  def test_user_content_uses_text_nodes(self):
   code=(ROOT/'app.js').read_text();self.assertIn('document.createTextNode',code);self.assertNotIn('innerHTML',code);self.assertIn('s.revealed=true;s.revealedAt=Date.now();s.cardDeadline=null;saveSession(s).then(refresh)',code)
  def test_pages_workflow_still_deploys_static_dist(self):
-  wf=(ROOT/'.github/workflows/pages.yml').read_text();self.assertIn('actions/deploy-pages@v4',wf);self.assertIn('npm run build',wf);self.assertIn('ref: main',wf);self.assertIn('ref: codex/recall-product-spec',wf);self.assertIn('scripts/assemble_pages.py',wf);self.assertIn('path: site',wf)
+  wf=(ROOT/'.github/workflows/pages.yml').read_text();self.assertIn('actions/deploy-pages@v4',wf);self.assertIn('npm run build',wf);self.assertIn('ref: main',wf);self.assertIn('ref: codex/recall-product-spec',wf);self.assertIn('scripts/assemble_pages.py',wf);self.assertIn('path: site',wf);self.assertIn("if: github.ref == 'refs/heads/main'",wf)
  def test_mobile_shell_and_review_setup_contracts(self):
   app=(ROOT/'app.js').read_text();css=(ROOT/'styles.css').read_text()
   self.assertIn('function setup()',app);self.assertIn('selectSessionCards',app)
