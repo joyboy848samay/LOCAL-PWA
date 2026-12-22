@@ -9,7 +9,7 @@
 - **Expected:** One correct selection, zero missed; a correct guess suggests Hard.
 - **Actual:** The selected correct option rendered as selected, but assessment showed zero correct and one missed because the UI passed a raw selection array and the evaluator read object fields.
 - **Resolution:** `assessCard` now accepts both raw arrays and named response objects. Regression test covers the raw array; an isolated browser case confirmed 1 correct, 0 missed, and Hard for a correct guess.
-- **Status:** Resolved in the local verification fix; branch push and Actions run pending.
+- **Status:** Resolved on `codex/recall-product-spec`; regression and isolated browser checks passed.
 
 ### VER-BR-002 — Matching pair count did not update while connecting
 
@@ -18,10 +18,20 @@
 - **Expected:** The live status count increments to one pair.
 - **Actual:** Endpoint buttons showed their connected state, but the count remained zero until answer submission.
 - **Resolution:** Update the live counter on connection changes and clear; mark it as a polite live region. Static regression check added, and a fresh-origin browser check confirmed the count increments.
-- **Status:** Resolved in the local verification fix; branch push and Actions run pending.
+- **Status:** Resolved on `codex/recall-product-spec`; static regression and isolated browser checks passed.
+
+### VER-BR-003 — Application module could not load on the branch
+
+- **Severity:** Critical
+- **Reproduction:** Open the branch PWA in Chromium. The app module imports `clearAllData` from `storage.js`, but that export was missing on the remote branch.
+- **Expected:** Home loads without module errors.
+- **Actual:** Browser reported that `storage.js` did not provide `clearAllData`; the page remained empty.
+- **Resolution:** Restored the existing transactional `clearAllData()` implementation/export in `storage.js`. The next Actions run loaded Home and passed the seeded migration check.
+- **Status:** Resolved on the development branch; production `main` unchanged.
 
 ## Open verification gaps
 
-- Browser seeded IndexedDB v2→v3 migration and transaction-abort behavior need the branch Actions browser suite.
-- Full backup and restore, offline service-worker launch, and 320/360/390/430px sweeps need the branch Actions browser suite.
+- Seeded IndexedDB v2→v3 migration is verified in Actions. Transaction-abort behavior, backup/restore and offline launch remain pending.
+- The viewport sweep executes before the current card-loop failure, but no complete browser suite result is claimed.
+- Playwright card feedback loop currently has a harness/session-state mismatch and blocks the remaining suite; see `STATUS.md` for the latest run.
 - Physical Android acceptance remains the product owner's task after a suitable preview is available.

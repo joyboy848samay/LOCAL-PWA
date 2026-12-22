@@ -4,7 +4,7 @@ Updated: 2026-12-22
 
 ## Current stage
 
-Engineering verification is in progress on `codex/recall-product-spec`. Latest pushed commit is `579baae8332d1c2af509ebe0353eabd7862a1ebc`; local verification fixes and the branch-only Playwright/FSRS workflow are not yet pushed. The workspace has no `.git`, so remote updates use the GitHub integration.
+Engineering verification is in progress on `codex/recall-product-spec`. Latest pushed commit is `19d912722dc0648ac88794f9a1a5ed2fb0de2e67`. Production `main` was not changed. The workspace has no `.git`, so remote updates use the GitHub integration.
 
 ## Existing behavior and working changes
 
@@ -13,18 +13,19 @@ Remote `main` foundation: schema v1, IndexedDB v2, four-view navigation, current
 ## Verification
 
 - Baseline before app edits: `npm test` passed 12 Node tests + 5 Python static checks; `npm run build` passed (8 static PWA assets).
-- Current local verification run: `npm test` passed 30 Node tests + 6 Python static checks; `npm run build` passed (9 files). A cloud Chromium session imported the 9-card v2 example and exercised all nine interactions, session reload/resume, and immersive navigation. It found two interaction feedback defects (MCQ array assessment and match count); both have local fixes and regression assertions. Full automated browser coverage is being added for migration, backup/restore, offline and viewport sweeps.
+- Local verification: `npm test` passed 30 Node tests + 6 Python static checks; `npm run build` passed (9 files). Interactive Chromium exercised all nine interactions and found MCQ array-assessment and matching-counter defects; both are fixed and regression assertions pass.
+- GitHub Actions runs verified npm registry installation of Playwright 1.66.1 and `ts-fsrs@6.0.1`, Chromium installation, syntax checks, Node/Python tests and build. Run `51008605779` also passed real IndexedDB v2→v3 migration and preservation checks. The browser harness then fails in its response/rating loop; no complete browser suite pass is claimed.
 - Live deployed layout measured at 1212×799: `.app` 1100px and `.page`/review card 760px; ordinary header/footer/nav remain during review. This reproduces the wide/non-immersive issue. Target layout not implemented or verified.
 - Target acceptance and physical Android: not yet performed. Prior physical feasibility belongs to the earlier shell.
 
 ## Next
 
-Next exact task: push the local verification-only changes and branch Actions workflow, inspect its runner result, fix only defects reproduced by that run, then update TESTING/STATUS with actual evidence. Do not deploy the branch to production.
+Next exact task: diagnose why the Playwright card loop sees the next rendered question while its saved session snapshot still identifies the prior response; make the harness wait on persisted session advancement and run it through backup/restore, offline and FSRS browser ESM checks. Do not deploy the branch to production.
 
 ## Blockers and limitations
 
-- Local npm registry requests fail with `Operation not permitted`; only the new GitHub Actions install step can establish runner npm access. `ts-fsrs@6.0.1` source metadata confirms MIT, Node >=24, ESM exports, and FSRS-7 support; actual npm/browser load is pending Actions.
+- Local npm registry requests fail with `Operation not permitted`; GitHub Actions npm access is verified. `ts-fsrs@6.0.1` installed successfully, but its browser ESM smoke test is not reached until the preceding Playwright loop passes.
 - Local workspace has no `.git`; repo access/push via GitHub integration is available. Preserve `main` and use a safe branch/commit workflow if connector supports it.
-- The environment-issued HTTP preview portal exists at port 3000, but its HTTPS URL redirected the cloud browser to ChatGPT sign-in; it is not yet a verified user-accessible preview link.
+- The environment-issued HTTPS preview portal redirected to ChatGPT sign-in and is not a verified user-accessible preview. A separate GitHub Pages site/repository is the proposed safe preview route; it has not been provisioned.
 - Physical Android acceptance for this redesigned app has not been performed. See `docs/engineering/ANDROID_ACCEPTANCE.md`.
 

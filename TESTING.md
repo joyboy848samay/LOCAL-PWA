@@ -8,7 +8,7 @@
 - Static checks cover project-relative PWA paths, IndexedDB v3/index declarations, safe text rendering, Pages workflow, session setup, immersive shell, mobile width cap, reduced motion, overflow prevention and Progress screen structure.
 - The Progress screen now reports period review count, concepts revised, recorded recall time, a compact activity chart, current library totals, per-domain New/Developing/Strong/Weak counts and frequently forgotten points. These totals are derived from local review history; they are not a retention guarantee.
 
-The existing `main` Pages workflow has actual successful GitHub Actions runs, but those runs only executed Node/Python tests and the static build; they did not install packages or run a browser. A branch-only `engineering-verify.yml` and Playwright suite are prepared to prove Actions npm access and run browser checks without deploying. Its run is pending the next development-branch push. No changes have been deployed.
+The branch-only `engineering-verify.yml` runs on `codex/recall-product-spec` and has no Pages deployment step. GitHub Actions run [51004310070](https://github.com/joyboy848samay/LOCAL-PWA/actions/runs/51004310070) confirmed npm registry installation of Playwright 1.66.1 and `ts-fsrs` 6.0.1, Chromium setup, syntax checks, model tests, static tests and production build. Its Playwright run passed real IndexedDB v2→v3 migration and reached the import/session flow, then exposed harness timing/state issues before completing. Latest run [51008605779](https://github.com/joyboy848samay/LOCAL-PWA/actions/runs/51008605779) also passed the pre-browser steps and migration; the card-loop assertion still fails. No changes have been deployed.
 
 ## Browser observations in the cloud workspace
 
@@ -18,13 +18,15 @@ Using Chromium with a local static HTTP server at `http://127.0.0.1:3000/`:
 - Exercised Conceptual Recall, Command, single/multiple MCQ, fill-in-the-blank, sequence, matching, scenario, and artifact feedback. All were reachable and their sample responses could be assessed. Correct single-choice MCQ initially displayed 0 correct/1 missed; matching displayed a stale zero live pair count. Both defects are recorded in `docs/engineering/ISSUES.md` and fixed locally. The isolated fresh-origin MCQ case then showed 1 correct/0 missed and Hard for a correct guess; the matching count incremented after one connection.
 - Reloading during the sample session returned to Home with a saved session; Resume reopened the next card. The immersive review surface hid ordinary navigation.
 
-These were interactive Chromium observations, not the complete repeatable suite. Browser viewport emulation, migration, backup/restore, offline operation, and mobile keyboard handling remain pending the branch Actions suite. The environment's browser-to-HTTPS-preview navigation redirected to the ChatGPT sign-in page, so the issued portal could not be verified in this browser.
+These were interactive Chromium observations, not the complete repeatable suite. The Actions suite has verified migration and import preview/duplicate flow and reached revision recovery, but the nine-card automated loop is not yet reliable. Backup/restore, offline operation, and full viewport checks are pending a successful complete run. Mobile keyboard handling remains unverified. The environment's HTTPS preview portal redirected to the ChatGPT sign-in page, so it is not a verified user-accessible preview.
 
 ## Verification still pending
 
-The mobile viewport matrix (320/360/390/430px), keyboard behavior, seeded IndexedDB v2→v3 migration, transaction-abort test, backup/restore, offline update test, and physical Android acceptance have not yet completed for the redesign. The live deployed `main` was previously measured at 1212×799; the review used 760px content and retained the normal shell. That diagnosis is not validation of the branch changes.
+Seeded IndexedDB v2→v3 migration is now verified in GitHub Actions and preserves a concept, card, review, session and setting. Actions install confirms npm access. The browser harness checks 320/360/390/430px overflow before it reaches its current failure point; no complete sweep result is claimed. Transaction-abort behavior, backup/restore, offline launch and physical Android acceptance remain unverified. The live deployed `main` was previously measured at 1212×799; that diagnosis is not validation of branch changes.
 
-Local shell access to npm registry URLs failed with `Operation not permitted`; this does not establish a GitHub Actions runner restriction. The branch workflow now installs Playwright and `ts-fsrs@6.0.1` from npm and will verify Node and browser ESM use. Until that run passes, the existing SM-2-style scheduler remains in use and is not called FSRS.
+Local shell access to npm registry URLs failed with `Operation not permitted`. GitHub Actions access is verified by successful installation of Playwright 1.66.1 and `ts-fsrs@6.0.1`. The browser ESM scheduler smoke test has not run because the browser suite fails earlier. The existing SM-2-style scheduler remains in use and is not called FSRS.
+
+The latest verified development branch head is `19d912722dc0648ac88794f9a1a5ed2fb0de2e67`. It contains the branch-only workflow and a fix restoring the `clearAllData` export required by the app's imports. Production `main` and Pages remain untouched.
 
 ## Target product acceptance
 
