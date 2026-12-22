@@ -71,7 +71,7 @@ try{
     if(card.interaction==='command'){const command=page.getByRole('textbox',{name:/possible command/});if(await command.count())await command.fill(card.commandData?.alternatives?.[0]?.text||card.commandData?.reference||card.answer);}
     if(!session.revealed){const reveal=card.interaction==='scenario'?'Reveal analysis':'Reveal answer';await page.getByRole('button',{name:reveal,exact:true}).click();}
    }
-   await page.getByRole('button',{name:'Good',exact:true}).waitFor();
+   await page.waitForTimeout(100);if(!(await page.getByRole('button',{name:'Good',exact:true}).count()))throw new Error(`Rating UI missing for ${card.interaction}; session=${JSON.stringify(session)} body=${await page.locator('body').innerText()}`);
    for(const row of await page.locator('.point-row').all()){const text=(await row.innerText()).toLowerCase();if(!text.includes('misconception'))await row.click();}
    await selectRating(page);
   }
