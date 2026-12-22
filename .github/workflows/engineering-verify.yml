@@ -14,11 +14,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Run repository checks and build
-        run: npm test && npm run build
       - name: Install temporary browser and FSRS verification tools
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 ts-fsrs@6.0.1
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
+      - name: Check JavaScript syntax
+        run: node --check app.js && node --check model.js && node --check storage.js
+      - name: Run model tests
+        run: node tests/model.test.js
+      - name: Run static tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Build production assets
+        run: npm run build
       - name: Verify real browser workflows, offline use, migration and FSRS ESM
         run: node tests/browser/verify.mjs
