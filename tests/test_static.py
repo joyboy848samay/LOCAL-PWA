@@ -14,3 +14,8 @@ class PwaTests(unittest.TestCase):
   code=(ROOT/'app.js').read_text();self.assertIn('document.createTextNode',code);self.assertNotIn('innerHTML',code);self.assertIn('s.revealed=true;saveSession(s).then(refresh)',code)
  def test_pages_workflow_still_deploys_static_dist(self):
   wf=(ROOT/'.github/workflows/pages.yml').read_text();self.assertIn('actions/deploy-pages@v4',wf);self.assertIn('npm run build',wf)
+ def test_mobile_shell_and_review_setup_contracts(self):
+  app=(ROOT/'app.js').read_text();css=(ROOT/'styles.css').read_text()
+  self.assertIn('function setup()',app);self.assertIn('selectSessionCards',app)
+  self.assertIn("['progress','◷','Progress']",app);self.assertIn('immersive?null:nav()',app)
+  self.assertIn('max-width:480px',css);self.assertIn('prefers-reduced-motion:reduce',css);self.assertIn('overflow-x:hidden',css)

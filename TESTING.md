@@ -1,27 +1,24 @@
 # Testing and acceptance
 
-## Existing implementation baseline (previously recorded)
+## Latest local engineering verification
 
-Remote `main` previously recorded 12 Node domain tests and 5 Python static tests, and a build with 8 PWA assets. Fresh baseline before this source batch also passed. Current working data/learning-core batch passes 28 Node domain tests and 5 Python static tests; `npm run build` passes and emits 8 PWA assets. This is local workspace verification; it is not yet a GitHub Actions result.
+- `npm test` — PASS, exit 0: syntax checks, 28 Node tests, 6 Python static tests.
+- `npm run build` — PASS, exit 0: copied 8 static PWA assets to `dist/`.
+- Tests cover v1/v2 import validation, structured interaction references, duplicate/conflict safety, backup compatibility, timer defaults, knowledge-state thresholds, priority-tier session selection, subjective/objective scoring, partial responses and expiration omissions.
+- Static checks cover project-relative PWA paths, IndexedDB v3/index declarations, safe text rendering, Pages workflow, session setup, immersive shell, mobile width cap, reduced motion and overflow prevention.
+
+These checks ran locally on the development workspace. They are not a GitHub Actions result. Branch `codex/recall-product-spec` has no workflow run because the existing Pages workflow is configured for pushes to `main` only. No changes have been deployed.
+
+## Verification still pending
+
+The test environment denied local preview socket binding. Therefore no runtime browser test, mobile viewport matrix (320/360/390/430px), keyboard test, actual IndexedDB v2→v3 migration, transaction-abort test, offline update test, card touch test, session recovery test or physical Android acceptance has been completed for the redesign. The live deployed `main` was previously measured at 1212×799; the review used 760px content and retained the normal shell. That diagnosis is not validation of the branch changes.
+
+FSRS package feasibility remains blocked by the npm registry proxy failure. The current scheduler remains the existing SM-2-style algorithm and is not called FSRS.
 
 ## Target product acceptance
 
-`docs/engineering/ACCEPTANCE_TESTS.md` is the planned test matrix for the approved target. It is not evidence of implementation or test success. Add the command, browser/device, expected and actual outcome, pass/fail, and issue for each executed case.
+`docs/engineering/ACCEPTANCE_TESTS.md` is a planned test matrix, not evidence of success. Record exact browser/device, actions, expected/actual outcome, pass/fail and issue for each executed case.
 
 ## Android manual acceptance
 
-After verified deployment, the product owner should test installation/start/offline; all four navigation routes; 320–430px readability and keyboard; import v1/v2 and data persistence; nine redesigned interactions plus short-answer/diagram compatibility; timers/pausing/background recovery; session summary and targeted practice; library search/edit/delete/history; progress and settings; backup/restore/data deletion; offline update behavior. Do not mark physical tests passed until the owner reports results.
-
-## Fresh baseline in documentation milestone
-
-- `npm test` — PASS, exit 0. `node --check` passed for `app.js`, `model.js`, `storage.js`; all 12 Node domain tests passed; all 5 Python static checks passed.
-- `npm run build` — PASS, exit 0. Build copied 8 static PWA files to `dist/`.
-- Live deployed-page check — at 1212×799 CSS px, active review measured `.app` 1100px and `.page`/review card 760px; brand/footer/bottom nav remained. This reproduces the desktop-like/ordinary-shell issue and diagnoses shared shell/width constraints. It is not verification of the target redesign or mobile viewport matrix.
-- FSRS feasibility — shell `curl` to npm registry failed connecting to proxy port 8080; metadata query stalled. GitHub source metadata was inspected only. No dependency was installed and no FSRS integration was built.
-
-## Data and learning-core batch (current working branch)
-
-`npm test` passed 28 Node tests and 5 Python static checks. New cases cover schema v2 for all nine approved interaction types; v2 normalized compatibility projections; repeated import duplicate detection; conflict identity/schedule preservation; invalid option references and cyclic sequences; command/word-bank consistency; input size limits; text that looks like HTML remaining data; and unrelated ID collision protection. `npm run build` passed, copying 8 static PWA files. Database v3/migration, browser UI for v2 imports, and mobile interaction acceptance are not covered yet.
-
-
-Latest verification: `npm test` — PASS (28 Node tests, 5 Python static checks, syntax checks); `npm run build` — PASS (8 static PWA assets copied). Added deterministic tests for adaptive timer defaults/overrides, knowledge-state thresholds, additional-practice exclusion, tiered session ordering/interleaving/scope, essential vs optional point grading, critical misconceptions, guessed MCQ answers, partial/wrong objective responses, fill/sequence/matching, and timer-expiry omissions. The database migration remains static-only until an IndexedDB-capable browser can run the upgrade fixture.
+After a verified deployment, the product owner should test install/start/offline; four navigation routes; 320–430px readability and keyboard; v1/v2 import; persistence; each approved interaction; deferred legacy compatibility; timers/background recovery; session summary; library/search/edit/delete/history; progress/settings; backup/restore/deletion; and offline update behavior. Do not mark physical tests passed until the owner reports results.
