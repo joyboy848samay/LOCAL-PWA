@@ -4,7 +4,7 @@ Updated: 2026-12-22
 
 ## Current stage
 
-Implementation is in progress on `codex/recall-product-spec`. Latest pushed commit is `e311c7d30cb48b6a16f051f269df9fa4f0f124f1`; local card interaction/library/import/settings/progress changes are not yet pushed. The workspace has no `.git`, so remote updates use the GitHub integration.
+Implementation is in progress on `codex/recall-product-spec`. Latest pushed commit is `2ec490b5a53b66bca82c25ddb33755a0435822bc`. The workspace has no `.git`, so remote updates use the GitHub integration.
 
 ## Existing behavior and working changes
 
