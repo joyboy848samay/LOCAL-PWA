@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 2,
+  "concepts": [
+    {
+      "id": "tcp-handshake",
+      "domain": "Networking",
+      "topic": "TCP",
+      "name": "TCP connection establishment",
+      "explanation": "TCP establishes a connection with a three-way handshake.",
+      "relatedConcepts": ["TCP flags"],
+      "cards": [
+        {
+          "id": "conceptual-handshake",
+          "contentVersion": 1,
+          "category": "mechanism",
+          "interaction": "active_recall",
+          "prompt": "Explain the TCP three-way handshake.",
+          "answer": "SYN, SYN-ACK, ACK.",
+          "knowledgePoints": [
+            {"id":"client-syn","text":"Client sends SYN.","essential":true},
+            {"id":"server-synack","text":"Server responds with SYN-ACK.","essential":true},
+            {"id":"client-ack","text":"Client responds with ACK.","essential":true},
+            {"id":"options","text":"SYN can negotiate TCP options.","essential":false}
+          ],
+          "misconceptions": [{"id":"two-packets","text":"The handshake has only two packets.","critical":true}],
+          "recallSeconds": 30
+        },
+        {
+          "id": "command-sockets",
+          "contentVersion": 1,
+          "category": "command",
+          "interaction": "command",
+          "prompt": "List listening TCP sockets with numeric ports and process information.",
+          "answer": "ss -ltnp",
+          "command": {
+            "reference": "ss -ltnp",
+            "alternatives": [{"text":"ss -tlnp","note":"Flag order is equivalent."}],
+            "components": [
+              {"id":"ss","token":"ss","meaning":"Socket inspection utility.","essential":true},
+              {"id":"listen","token":"-l","meaning":"Listening sockets.","essential":true},
+              {"id":"tcp","token":"-t","meaning":"TCP sockets.","essential":true},
+              {"id":"numeric","token":"-n","meaning":"Numeric addresses and ports.","essential":true},
+              {"id":"process","token":"-p","meaning":"Associated process information.","essential":true}
+            ],
+            "notes": ["Process details may require elevated permissions."]
+          },
+          "knowledgePoints": [{"id":"cmd-flags","text":"All requested command capabilities are present.","essential":true}]
+        },
+        {
+          "id": "single-mcq",
+          "contentVersion": 1,
+          "category": "mechanism",
+          "interaction": "mcq_single",
+          "prompt": "Which packet follows the client SYN?",
+          "answer": "The server responds with SYN-ACK.",
+          "options": [
+            {"id":"synack","text":"SYN-ACK","explanation":"The server acknowledges and synchronizes."},
+            {"id":"fin","text":"FIN"},
+            {"id":"rst","text":"RST"}
+          ],
+          "correctOptionIds": ["synack"]
+        },
+        {
+          "id": "multi-mcq",
+          "contentVersion": 1,
+          "category": "technical_detail",
+          "interaction": "mcq_multi",
+          "prompt": "Select the TCP handshake packets.",
+          "answer": "SYN, SYN-ACK, ACK.",
+          "options": [
+            {"id":"syn","text":"SYN"},
+            {"id":"synack2","text":"SYN-ACK"},
+            {"id":"ack","text":"ACK"},
+            {"id":"fin2","text":"FIN"}
+          ],
+          "correctOptionIds": ["syn","synack2","ack"]
+        },
+        {
+          "id": "fill-blank",
+          "contentVersion": 1,
+          "category": "technical_detail",
+          "interaction": "fill_blank",
+          "prompt": "Complete the handshake: client sends ___; server sends ___; client sends ___.",
+          "answer": "SYN, SYN-ACK, ACK.",
+          "blanks": [
+            {"id":"b1","acceptedAnswers":["SYN"],"wordItemIds":["w1"]},
+            {"id":"b2","acceptedAnswers":["SYN-ACK"],"wordItemIds":["w2"]},
+            {"id":"b3","acceptedAnswers":["ACK"],"wordItemIds":["w3"]}
+          ],
+          "wordBank": [
+            {"id":"w1","text":"SYN"},
+            {"id":"w2","text":"SYN-ACK"},
+            {"id":"w3","text":"ACK"},
+            {"id":"w4","text":"FIN","distractor":true}
+          ]
+        },
+        {
+          "id": "sequence-handshake",
+          "contentVersion": 1,
+          "category": "sequence",
+          "interaction": "sequence",
+          "prompt": "Arrange the TCP handshake messages.",
+          "answer": "SYN → SYN-ACK → ACK.",
+          "steps": [
+            {"id":"step1","text":"Client sends SYN."},
+            {"id":"step2","text":"Server sends SYN-ACK."},
+            {"id":"step3","text":"Client sends ACK."}
+          ],
+          "orderingConstraints": [
+            {"beforeId":"step1","afterId":"step2"},
+            {"beforeId":"step2","afterId":"step3"}
+          ]
+        },
+        {
+          "id": "matching-flags",
+          "contentVersion": 1,
+          "category": "technical_detail",
+          "interaction": "matching",
+          "prompt": "Match each flag with its role.",
+          "answer": "SYN starts; ACK acknowledges; FIN requests orderly close.",
+          "pairs": [
+            {"id":"p1","left":{"id":"l1","label":"SYN"},"right":{"id":"r1","label":"Start connection"}},
+            {"id":"p2","left":{"id":"l2","label":"ACK"},"right":{"id":"r2","label":"Acknowledge data"}},
+            {"id":"p3","left":{"id":"l3","label":"FIN"},"right":{"id":"r3","label":"Request orderly close"}}
+          ]
+        },
+        {
+          "id": "scenario-login",
+          "contentVersion": 1,
+          "category": "practical_application",
+          "interaction": "scenario",
+          "prompt": "What would you investigate next?",
+          "answer": "Verify identity and source context, then preserve relevant events before drawing conclusions.",
+          "scenarioContext": [
+            {"id":"account","label":"Account","value":"analyst-7"},
+            {"id":"attempts","label":"Failed attempts","value":"18"},
+            {"id":"source","label":"Source IP","value":"203.0.113.25"}
+          ],
+          "knowledgePoints": [
+            {"id":"fact-attempts","text":"There were repeated failures followed by a success.","essential":true},
+            {"id":"hypothesis","text":"The account may be compromised; confirm before claiming it.","essential":true},
+            {"id":"preserve","text":"Preserve related authentication logs.","essential":false}
+          ],
+          "misconceptions": [{"id":"ip-proof","text":"The unfamiliar IP alone proves compromise.","critical":true}]
+        },
+        {
+          "id": "artifact-auth-log",
+          "contentVersion": 1,
+          "category": "interpretation",
+          "interaction": "artifact",
+          "prompt": "What does this log demonstrate, and what remains uncertain?",
+          "answer": "It shows failed attempts followed by success. It does not establish who controlled the source.",
+          "knowledgePoints": [
+            {"id":"log-facts","text":"Several failures precede a success for the account.","essential":true},
+            {"id":"log-limit","text":"Source attribution remains unconfirmed.","essential":true}
+          ],
+          "artifact": {
+            "name": "Authentication excerpt",
+            "source": "Example Linux auth log",
+            "format": "log",
+            "content": "10:14 sshd failed user=analyst-7 src=203.0.113.25\n10:15 sshd accepted user=analyst-7 src=203.0.113.25",
+            "evidence": [
+              {"id":"e1","locator":{"line":1},"observation":"Authentication failed for analyst-7.","knowledgePointIds":["log-facts"]},
+              {"id":"e2","locator":{"line":2},"observation":"Authentication later succeeded from the same source.","knowledgePointIds":["log-facts","log-limit"]}
+            ],
+            "facts": [{"key":"account","value":"analyst-7"},{"key":"source","value":"203.0.113.25"}]
+          }
+        }
+      ]
+    }
+  ]
+}
