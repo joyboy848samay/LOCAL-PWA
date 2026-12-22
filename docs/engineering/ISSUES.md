@@ -33,5 +33,6 @@
 
 - Seeded IndexedDB v2→v3 migration is verified in Actions. Transaction-abort behavior, backup/restore and offline launch remain pending.
 - The viewport sweep executes before the current card-loop failure, but no complete browser suite result is claimed.
-- Playwright card feedback loop currently has a harness/session-state mismatch and blocks the remaining suite; see `STATUS.md` for the latest run.
+- The Playwright browser ESM smoke test for `ts-fsrs@6.0.1` times out before its result promise resolves; see `TESTING.md` for the latest run.
+- The app workflow passes in Chromium through migration, all nine interactions, library/history, backup/restore and offline launch. The final `ts-fsrs@6.0.1` browser ESM smoke test times out before its result promise resolves. npm installation succeeded; browser scheduler execution remains unverified.
 - Physical Android acceptance remains the product owner's task after a suitable preview is available.
