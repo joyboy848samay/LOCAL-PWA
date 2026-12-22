@@ -33,7 +33,7 @@ try{
    const manifest=await (await fetch(manifestUrl)).json();
    const registration=await navigator.serviceWorker.ready;
    const databases=(await indexedDB.databases()).map(x=>x.name);
-   return {manifestUrl,manifest,scope:registration.scope,script:registration.active?.scriptURL,cacheNames:await caches.keys(),databases,assets:[...document.querySelectorAll('script[src],link[rel="stylesheet"],link[rel="icon"]')].map(x=>x.href)};
+   return {manifestUrl,manifest,scope:registration.scope,script:registration.active?.scriptURL,cacheNames:await caches.keys(),databases,assets:[...document.querySelectorAll('script[src],link[rel="stylesheet"],link[rel="icon"]')].map(x=>x.src||x.href)};
   });
   assert.equal(metadata.manifest.name,expectedName);
   assert.equal(new URL(metadata.manifest.scope,metadata.manifestUrl).pathname,`/`+path.replace(/^\//,'').replace(/\/$/,'')+(path==='/'?'':'/'));
