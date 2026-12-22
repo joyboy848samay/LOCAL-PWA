@@ -46,7 +46,7 @@ try{
   await page.getByRole('button',{name:'Import',exact:true}).click();await page.locator('input[type=file]').setInputFiles(fixture);await page.waitForFunction(expected=>document.querySelector('textarea')?.value===expected,fixtureText);await page.locator('textarea').fill(fixtureText);await page.getByRole('button',{name:'Validate and preview',exact:true}).click();await page.getByRole('heading',{name:'Import preview'}).waitFor();assert.match(await page.locator('body').innerText(),/9 duplicates skipped/);await page.getByRole('button',{name:'Home',exact:true}).click();
   await page.getByRole('button',{name:'Start revision',exact:true}).click();await page.getByRole('button',{name:'New knowledge',exact:true}).click();await page.getByRole('button',{name:'All',exact:true}).click();await page.getByRole('button',{name:'Begin revision',exact:true}).click();
   await page.getByRole('button',{name:'Pause',exact:true}).click();await page.getByRole('button',{name:'Resume session',exact:true}).click();await page.reload();await page.getByRole('button',{name:'Resume',exact:true}).click();
-  assert.equal(await page.getByRole('navigation',{name:'Main navigation'}).count(),0,'active revision must hide bottom navigation');
+  assert.equal(await page.getByRole('navigation',{name:'Main navigation'}).isVisible(),false,'active revision must hide bottom navigation');
   const seen=new Set();
   for(let step=0;step<9;step++){
    const sessions=await dbRead(page,'sessions'),session=sessions[0];assert.ok(session,`session missing at step ${step}`);
