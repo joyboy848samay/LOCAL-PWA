@@ -4,7 +4,7 @@ Updated: 2026-12-22
 
 ## Current stage
 
-Implementation is in progress on `codex/recall-product-spec`. Latest pushed commit is `2ec490b5a53b66bca82c25ddb33755a0435822bc`. The workspace has no `.git`, so remote updates use the GitHub integration.
+Engineering verification is in progress on `codex/recall-product-spec`. Latest pushed commit is `579baae8332d1c2af509ebe0353eabd7862a1ebc`; local verification fixes and the branch-only Playwright/FSRS workflow are not yet pushed. The workspace has no `.git`, so remote updates use the GitHub integration.
 
 ## Existing behavior and working changes
 
@@ -13,18 +13,18 @@ Remote `main` foundation: schema v1, IndexedDB v2, four-view navigation, current
 ## Verification
 
 - Baseline before app edits: `npm test` passed 12 Node tests + 5 Python static checks; `npm run build` passed (8 static PWA assets).
-- Current data/UI batch: latest `npm test` passed 30 Node tests + 6 Python static checks and syntax checks; latest `npm run build` passed (9 files). Covers v1 regression, all nine v2 redesigned types, stable IDs, duplicate/conflict preservation, bad references/cycles, input bounds, markup-as-data, ID collisions, assessment, timer and queue behavior. Progress UI additions are included in the latest local source but are not runtime tested.
+- Current local verification run: `npm test` passed 30 Node tests + 6 Python static checks; `npm run build` passed (9 files). A cloud Chromium session imported the 9-card v2 example and exercised all nine interactions, session reload/resume, and immersive navigation. It found two interaction feedback defects (MCQ array assessment and match count); both have local fixes and regression assertions. Full automated browser coverage is being added for migration, backup/restore, offline and viewport sweeps.
 - Live deployed layout measured at 1212×799: `.app` 1100px and `.page`/review card 760px; ordinary header/footer/nav remain during review. This reproduces the wide/non-immersive issue. Target layout not implemented or verified.
 - Target acceptance and physical Android: not yet performed. Prior physical feasibility belongs to the earlier shell.
 
 ## Next
 
-Next exact task: finish remaining progress/session-history and import/library edge cases, then complete visual/runtime validation when a browser preview is available. Keep browser migration and viewport verification pending because local preview is blocked, and preserve SM-2 while FSRS package installation remains blocked. Scheduler integration is separately blocked by npm registry access.
+Next exact task: push the local verification-only changes and branch Actions workflow, inspect its runner result, fix only defects reproduced by that run, then update TESTING/STATUS with actual evidence. Do not deploy the branch to production.
 
 ## Blockers and limitations
 
-- Npm registry unavailable because the environment cannot connect to proxy port 8080. `ts-fsrs` GitHub source v6.0.1/MIT/browser ESM was inspected, but registry publication/install/tarball/bundle/build cannot be verified. Keep current scheduler and proceed with non-scheduler work; don't claim FSRS. Resume scheduler feasibility when registry access is available.
+- Local npm registry requests fail with `Operation not permitted`; only the new GitHub Actions install step can establish runner npm access. `ts-fsrs@6.0.1` source metadata confirms MIT, Node >=24, ESM exports, and FSRS-7 support; actual npm/browser load is pending Actions.
 - Local workspace has no `.git`; repo access/push via GitHub integration is available. Preserve `main` and use a safe branch/commit workflow if connector supports it.
-- Live main has the documented wide layout; the working branch now applies a 480px mobile shell, but it has not been browser-tested.
-- Development branch has not been tested in a runtime browser or on Android. Prior Android feasibility applied to the earlier shell only.
+- The environment-issued HTTP preview portal exists at port 3000, but its HTTPS URL redirected the cloud browser to ChatGPT sign-in; it is not yet a verified user-accessible preview link.
+- Physical Android acceptance for this redesigned app has not been performed. See `docs/engineering/ANDROID_ACCEPTANCE.md`.
 

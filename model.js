@@ -255,7 +255,7 @@ export function assessCard(card,response={},options={}){
   return{...base,interaction:'command',rememberedComponentIds:base.rememberedPointIds,forgottenComponentIds:base.forgottenPointIds};
  }
  if(card.interaction==='mcq_single'||card.interaction==='mcq_multi'){
-  const rows=optionRows(card),correct=new Set(correctOptions(card).map(String)),selectedRaw=response.selectedOptionIds??response.selected??[];
+  const rows=optionRows(card),correct=new Set(correctOptions(card).map(String)),selectedRaw=Array.isArray(response)?response:(response.selectedOptionIds??response.selected??[]);
   const selected=new Set((Array.isArray(selectedRaw)?selectedRaw:[selectedRaw]).filter(x=>x!==undefined&&x!==null&&x!=='').map(String));
   const rowId=row=>String(optionIdentity(row));
   const correctSelected=rows.filter(x=>selected.has(rowId(x))&&correct.has(rowId(x))).map(rowId);
@@ -293,6 +293,7 @@ export function assessCard(card,response={},options={}){
 }
 
 export function selectSessionCards(cards,{mode='smart',size=10,now=Date.now(),scope={}}={}){
+ scope=scope||{};
  const allowed=new Set(),unique=[];
  for(const card of cards){if(!card?.id||allowed.has(card.id))continue;allowed.add(card.id);if(scope.conceptId&&card.conceptId!==scope.conceptId)continue;if(scope.domain&&normalize(card.domain)!==normalize(scope.domain))continue;if(scope.topic&&normalize(card.topic)!==normalize(scope.topic))continue;unique.push(card);}
  const pool=unique.filter(card=>mode==='due'?isDueCard(card,now):mode==='weak'?isWeakCard(card,scope.reviews||[]):mode==='new'?isNewCard(card):mode==='smart'?isDueCard(card,now)||isWeakCard(card,scope.reviews||[])||isNewCard(card):true);

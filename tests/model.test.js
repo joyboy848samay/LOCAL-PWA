@@ -127,6 +127,7 @@ test('session generation prioritizes overdue and relearning, deduplicates and in
  assert.deepEqual(selectSessionCards(cards,{mode:'new',size:'all',now}).map(x=>x.id),['new1','new2']);
  assert.ok(selectSessionCards(cards,{mode:'due',size:'all',now}).every(x=>isDueCard(x,now)));
  assert.ok(selectSessionCards(cards,{mode:'smart',size:10,now,scope:{domain:'Other'}}).length===0);
+ assert.deepEqual(selectSessionCards(cards,{mode:'new',size:'all',now,scope:null}).map(x=>x.id),['new1','new2']);
 });
 test('guided assessment respects optional points, essential omissions, misconceptions and overrides',()=>{
  const card=v2.concepts[0].cards.find(c=>c.interaction==='active_recall');
@@ -140,6 +141,9 @@ test('guided assessment respects optional points, essential omissions, misconcep
  assert.equal(partial.suggestedGrade,'hard');
 });
 test('objective assessment distinguishes guesses, omissions and false selections',()=>{
+ const single=v2.concepts[0].cards.find(c=>c.interaction==='mcq_single');
+ const rawArray=assessCard(single,['synack']);
+ assert.equal(rawArray.suggestedGrade,'good');assert.deepEqual(rawArray.correctSelected,['synack']);assert.equal(rawArray.missed.length,0);
  const card=v2.concepts[0].cards.find(c=>c.interaction==='mcq_multi');
  const correct=assessCard(card,{selectedOptionIds:['syn','synack2','ack'],confidence:'guess'});
  assert.equal(correct.suggestedGrade,'hard');

@@ -19,4 +19,5 @@ class PwaTests(unittest.TestCase):
   self.assertIn('function setup()',app);self.assertIn('selectSessionCards',app)
   self.assertIn("['progress','◷','Progress']",app);self.assertIn('immersive?null:nav()',app)
   self.assertIn('function progress()',app);self.assertIn('Knowledge strength by domain',app);self.assertIn('Frequently forgotten knowledge',app);self.assertIn('activity-bars',app);self.assertIn('.activity-bars',css)
+  self.assertIn("'aria-live':'polite'",app);self.assertIn('updateCount()',app)
   self.assertIn('max-width:480px',css);self.assertIn('prefers-reduced-motion:reduce',css);self.assertIn('overflow-x:hidden',css)

@@ -1,0 +1,24 @@
+name: Recall engineering verification
+on:
+  push:
+    branches: [codex/recall-product-spec]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-and-scheduler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run repository checks and build
+        run: npm test && npm run build
+      - name: Install temporary browser and FSRS verification tools
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 ts-fsrs@6.0.1
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Verify real browser workflows, offline use, migration and FSRS ESM
+        run: node tests/browser/verify.mjs
