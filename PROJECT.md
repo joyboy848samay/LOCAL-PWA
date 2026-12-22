@@ -12,9 +12,9 @@ Nine interaction redesigns are approved: Conceptual Recall, Command, single MCQ,
 
 ## Verified current architecture (remote main at audit)
 
-Plain HTML/CSS and JavaScript ES modules; no runtime dependencies. `model.js` contains schema v1 validation, session selection and SM-2-style scheduler. `storage.js` uses IndexedDB `recall-local` version 2 and stores concepts/cards/reviews/sessions/settings. `app.js` implements current four views (Home, Review, Library, Import) and Settings. `styles.css` currently has `.app` max-width 1100px and `.page` max-width 760px; reproduce the desktop-like revision layout before changing. `sw.js` caches the static app; `scripts/build.py` builds relative-path `dist`; `.github/workflows/pages.yml` runs tests/build and deploys Pages.
+Plain HTML/CSS and JavaScript ES modules; no runtime dependencies. `model.js` contains schema v1 validation, session selection and SM-2-style scheduler. `storage.js` uses IndexedDB `recall-local` version 2 and stores concepts/cards/reviews/sessions/settings. `app.js` on `main` implements the original four views and Settings; development branch adds session setup/Progress and approved mobile shell. `styles.css` currently has `.app` max-width 1100px and `.page` max-width 760px; reproduce the desktop-like revision layout before changing. `sw.js` caches the static app; `scripts/build.py` builds relative-path `dist`; `.github/workflows/pages.yml` runs tests/build and deploys Pages.
 
-Current package: Node check + model tests + Python static tests; no dependencies. Current scheduler is not FSRS. Current import is schemaVersion 1. Current app is a foundation, not compliant with all approved target screens/interactions.
+Current package: Node check + model tests + Python static tests; no dependencies. On remote `main`, import is schemaVersion 1 and the scheduler is a non-FSRS SM-2-style variant. The development branch currently contains bounded schema v2 validation/preview normalization, deterministic learning primitives, an additive IndexedDB v3 index upgrade, a 480px shell, session setup, four-item navigation, progress/settings entry, structured card feedback, hierarchical library, and selective import preview. It is not yet feature-complete; several screens, browser verification and full regression workflows remain.
 
 ## Verification / migration boundaries
 

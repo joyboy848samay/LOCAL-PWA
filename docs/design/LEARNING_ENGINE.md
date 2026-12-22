@@ -17,7 +17,7 @@ FSRS is approved as preferred subject to feasibility. Target desired retention i
 
 ### Evidence gathered
 
-- Current app uses a small SM-2-style scheduler in `model.js`; IndexedDB v2 card state has SM-2 fields. Existing state is not FSRS.
+- The `main` baseline uses a small SM-2-style scheduler in `model.js`; the development branch has additive IndexedDB v3 indexes and retains existing SM-2 card state. Existing state is not FSRS.
 - Environment: Node v24.22.3, npm 11.19.1, Python 3.12.14, Git 2.56.1. No `node_modules`.
 - Shell request to `https://registry.npmjs.org/ts-fsrs/latest` failed immediately: could not connect to configured proxy port 8080. A prior `npm view` query stalled and was interrupted. Published npm package/version/tarball, registry installation, published bundle size and install/build compatibility cannot be verified here.
 - GitHub connector could inspect public `open-spaced-repetition/ts-fsrs`: current source package manifest reports `ts-fsrs` 6.0.1, MIT, ESM/CJS exports, `sideEffects:false`, versions FSRS-3/4/4.5/5/6/7, Node >=24, and default scheduler FSRS-7 with desired retention configuration. Maintainer README supports `desiredRetention: 0.9`, learning/relearning steps, and estimates from memory state. This is source metadata, not confirmation of the npm publication or an installed browser build.
@@ -68,4 +68,4 @@ These thresholds are conservative product implementation choices, not validated 
 
 ## Existing limitations and pending verification
 
-Current review evidence lacks the approved suggested/final distinction and structured point outcomes. Existing app routes are not the approved four-nav set; there are no validated FSRS or strength states. Browser IndexedDB migration/transaction testing, all-template UI checks, and physical Android acceptance for this design remain pending.
+The development branch wires suggested/final ratings, selected knowledge points, misconception selections and objective outcomes into review records. Weak/New state feeds the dashboard and queue; per-card strength labels and full period/domain analytics remain incomplete. Full template testing, real IndexedDB migration, mobile browser/keyboard checks and physical Android acceptance remain pending. FSRS package integration is still blocked by npm registry access.

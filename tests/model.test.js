@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateImport,previewImport,gradeSchedule,selectSession,normalize,isNewCard,isDueCard,classifyKnowledgeState,getRecallSeconds,selectSessionCards,assessCard} from '../model.js';
+import {validateImport,previewImport,gradeSchedule,selectSession,normalize,isNewCard,isDueCard,classifyKnowledgeState,getRecallSeconds,selectSessionCards,assessCard,applyCardEdit} from '../model.js';
 const base={schemaVersion:1,concepts:[{domain:'Linux',topic:'Processes',name:'Process ID',explanation:'A process identifier.',cards:[{category:'definition',interaction:'active_recall',prompt:'What is a PID?',answer:'A process identifier.'}]}]};
 test('accepts valid versioned nested data',()=>assert.deepEqual(validateImport(base).errors,[]));
 test('rejects malformed/untrusted card values with explicit errors',()=>{const bad=structuredClone(base);bad.concepts[0].cards[0].interaction='script';bad.concepts[0].cards[0].prompt={code:'alert(1)'};assert.ok(validateImport(bad).errors.some(x=>x.includes('unsupported interaction')));assert.ok(validateImport(bad).errors.some(x=>x.includes('prompt and answer')));});
 test('rejects invalid MCQ, sequence, matching and diagram structures',()=>{for(const interaction of ['mcq_single','mcq_multi','sequence','matching','diagram']){const d=structuredClone(base);d.concepts[0].cards[0].interaction=interaction;assert.ok(validateImport(d).errors.length>0,interaction)}});
 test('normalization handles whitespace and common punctuation',()=>assert.equal(normalize('  SYN-ACK.  '),'syn-ack'));
 test('import preview detects exact duplicates and answer conflicts',()=>{const c={id:'c1',domain:'Linux',topic:'Processes',name:'Process ID',explanation:'A process identifier.'};const old={...base.concepts[0].cards[0],id:'k1',conceptId:'c1',schedule:{repetitions:4,ease:2.3,dueAt:99}};const same=previewImport(base,[c],[old]);assert.equal(same.duplicates.length,1);assert.equal(same.newCards.length,0);const changed=structuredClone(base);changed.concepts[0].cards[0].answer='An identifier assigned to a process.';const p=previewImport(changed,[c],[old]);assert.equal(p.conflicts.length,1);assert.equal(p.conflicts[0].existing.schedule.repetitions,4);});
+test('import preview identifies concept explanation conflicts separately from card changes',()=>{const existing={id:'pid',domain:'Linux',topic:'Processes',name:'Process ID',explanation:'Old explanation.',relatedConcepts:[]};const p=previewImport(base,[existing],[]);assert.equal(p.conceptConflicts.length,1);assert.equal(p.conceptConflicts[0].existing.explanation,'Old explanation.');assert.equal(p.newCards.length,1)});
 test('Again creates a short corrective retry and records lapse',()=>{const s=gradeSchedule({repetitions:3,interval:20,ease:2.5,lapses:0},'again',1000);assert.equal(s.repetitions,0);assert.equal(s.lapses,1);assert.equal(s.dueAt,1000+10*60000);});
 test('Good and Easy extend interval while retaining independent per-card input state',()=>{const a=gradeSchedule({repetitions:2,interval:6,ease:2.5,lapses:0},'good',1000);const b=gradeSchedule({repetitions:2,interval:6,ease:2.5,lapses:0},'easy',1000);assert.ok(b.dueAt>a.dueAt);assert.equal(a.repetitions,3);});
 test('mixed session prioritizes due learned cards, weak cards, then new cards',()=>{const cards=[{id:'new',topic:'n',schedule:{repetitions:0,dueAt:0,ease:2.5,lapses:0}},{id:'due',topic:'d',schedule:{repetitions:2,dueAt:10,ease:2.5,lapses:0}},{id:'weak',topic:'w',schedule:{repetitions:2,dueAt:200,ease:1.8,lapses:1}}];assert.deepEqual(selectSession(cards,'mixed',2,100).map(x=>x.id),['due','weak','new']);});
@@ -109,13 +110,20 @@ test('knowledge strength marks repeated difficulty weak but tolerates one hard r
  assert.equal(classifyKnowledgeState(card,reviews),'developing');
  reviews.push({cardId:card.id,at:4,grade:'again'});
  assert.equal(classifyKnowledgeState(card,reviews),'weak');
+ const clean={id:'point-weak'},points=[
+  {cardId:clean.id,at:1,grade:'good',forgottenEssentialPointIds:['flag-p']},
+  {cardId:clean.id,at:2,grade:'good',forgottenEssentialPointIds:['flag-p']}
+ ];
+ assert.equal(classifyKnowledgeState(clean,points),'weak');
+ assert.equal(classifyKnowledgeState(clean,[{cardId:clean.id,at:1,grade:'good',criticalMisconceptionIds:['wrong']}]),'weak');
 });
 test('session generation prioritizes overdue and relearning, deduplicates and interleaves topics',()=>{
  const now=10*86400000;
  const card=(id,topic,dueAt,repetitions=2,lapses=0,state='review')=>({id,topic,domain:'Network',conceptId:id, schedule:{dueAt,repetitions,lapses,state,ease:2.5}});
- const cards=[card('new1','TCP',now,0),card('weak','TCP',now+86400000,2,1),card('due','TCP',now-1),card('late','TCP',now-2*86400000),card('new2','DNS',now,0)];
+ const cards=[card('new1','TCP',now,0),card('weak','TCP',now+86400000,2,1),card('due','TCP',now-1),card('late','TCP',now-2*86400000),card('new2','DNS',now,0),card('future','HTTP',now+5*86400000)];
  const result=selectSessionCards([...cards,cards[0]],{mode:'smart',size:5,now});
  assert.deepEqual(result.map(x=>x.id),['late','due','weak','new1','new2']);
+ assert.ok(!result.some(x=>x.id==='future'));
  assert.deepEqual(selectSessionCards(cards,{mode:'new',size:'all',now}).map(x=>x.id),['new1','new2']);
  assert.ok(selectSessionCards(cards,{mode:'due',size:'all',now}).every(x=>isDueCard(x,now)));
  assert.ok(selectSessionCards(cards,{mode:'smart',size:10,now,scope:{domain:'Other'}}).length===0);
@@ -153,4 +161,14 @@ test('timer expiration leaves objective omissions distinct from incorrect answer
  const card=v2.concepts[0].cards.find(c=>c.interaction==='mcq_multi');
  const timed=assessCard(card,{selectedOptionIds:['syn']},{timedOut:true});
  assert.equal(timed.suggestedGrade,'hard');assert.equal(timed.missed.length,2);assert.equal(timed.incorrect.length,0);
+ const conceptual=v2.concepts[0].cards.find(c=>c.interaction==='active_recall');
+ assert.equal(assessCard(conceptual,{}, {timedOut:true}).suggestedGrade,'hard');
+ assert.equal(assessCard(conceptual,{selectedMisconceptionIds:['two-packets']},{timedOut:true}).suggestedGrade,'again');
+});
+test('substantive card edits reset only the live schedule while preserving history and content version',()=>{
+ const original={id:'edited',contentVersion:2,prompt:'Old question',answer:'Old answer',category:'definition',interaction:'active_recall',schedule:{repetitions:4,interval:20,ease:2.4,dueAt:900,lapses:1,lastReviewedAt:800},v2Content:{id:'edited',contentVersion:2,prompt:'Old question',answer:'Old answer'}};
+ const changed=applyCardEdit(original,{prompt:'New question',answer:'New answer'},1000);
+ assert.equal(changed.substantive,true);assert.equal(changed.card.contentVersion,3);assert.equal(changed.card.schedule.repetitions,0);assert.equal(changed.card.schedule.dueAt,1000);assert.equal(changed.card.v2Content.answer,'New answer');assert.equal(original.schedule.repetitions,4);
+ const wording=applyCardEdit(original,{explanation:'More detail'},2000);
+ assert.equal(wording.substantive,false);assert.equal(wording.card.schedule.dueAt,900);assert.equal(wording.card.contentVersion,2);
 });

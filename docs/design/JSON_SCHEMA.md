@@ -2,7 +2,7 @@
 
 ## Status
 
-Schema v2 is the approved target; only v1 is implemented today. The v2 shape below is a data contract proposal for implementation, not a claim of current support. V1 import must remain supported. Complete knowledge packages never contain a user's scheduler state. A full Recall backup is a separate format with schedules, history, preferences, unfinished sessions, and explicit backup/database versions.
+Schema v2 is the approved structured knowledge format. The current development branch validates v1 and v2 and normalizes v2 records for rendering while preserving legacy fields. V1 import remains supported. The v2 fixture covers all nine approved redesigned interactions. Runtime import and browser persistence still need browser verification. Complete knowledge packages never contain a user's scheduler state. A full Recall backup is a separate format with schedules, history, preferences, unfinished sessions, and explicit backup/database versions.
 
 ## Common v2 package
 
@@ -63,12 +63,12 @@ Common optional `recallSeconds` is an integer from 5 through 600, overriding the
 
 ## Current implemented v1
 
-Remote `main` currently validates `{schemaVersion:1,concepts:[...]}`. Concept fields: `domain`, `topic`, `name`, `explanation`, optional `relatedConcepts`, non-empty `cards`. Card fields: `category`, `interaction`, `prompt`, `answer`, optional `explanation`, `code`, `options`, `correct`, `acceptedAnswers`, `steps`, `pairs`, `nodes`, `edges`, and `recallSeconds`. Categories are `definition`, `purpose`, `mechanism`, `technical_detail`, `command`, `artifact`, `comparison`, `sequence`, `practical_application`, `misconception`, `interpretation`. Interactions are `active_recall`, `short_answer`, `command`, `mcq_single`, `mcq_multi`, `fill_blank`, `sequence`, `matching`, `diagram`, `scenario`, `artifact`. Current bounds include 500 concepts, 2,000 cards, max 100 cards/concept, bounded text, and 5–600 seconds. Verify exact validation against `model.js`; v1 example is `docs/example-cards-v1.json`.
+Remote `main` baseline validates `{schemaVersion:1,concepts:[...]}`. The development branch additionally validates `{schemaVersion:2,concepts:[...]}`. Concept fields: `domain`, `topic`, `name`, `explanation`, optional `relatedConcepts`, non-empty `cards`. Card fields: `category`, `interaction`, `prompt`, `answer`, optional `explanation`, `code`, `options`, `correct`, `acceptedAnswers`, `steps`, `pairs`, `nodes`, `edges`, and `recallSeconds`. Categories are `definition`, `purpose`, `mechanism`, `technical_detail`, `command`, `artifact`, `comparison`, `sequence`, `practical_application`, `misconception`, `interpretation`. Interactions are `active_recall`, `short_answer`, `command`, `mcq_single`, `mcq_multi`, `fill_blank`, `sequence`, `matching`, `diagram`, `scenario`, `artifact`. Current bounds include 500 concepts, 2,000 cards, max 100 cards/concept, bounded text, and 5–600 seconds. Verify exact validation against `model.js`; v1 example is `docs/example-cards-v1.json`.
 
 ## Import and version rules
 
 1. Parse bounded JSON only; never evaluate/import HTML or JavaScript. Render user/import strings as text nodes.
 2. Validate schema and size before preview. Return path-specific errors.
-3. Normalize v1 into the domain model without changing existing IDs or schedule. The import preview classifies new domain/topic/concept, existing concept, exact duplicate, conflict, invalid, and legacy/deferred types.
+3. Normalize v1/v2 into the domain model without changing existing IDs or schedules. The import preview classifies new domain/topic/concept, existing concept, exact duplicate, conflict, invalid, and legacy/deferred types.
 4. Skip exact duplicates by default; merge explicitly; replacement requires confirmation and preserves the existing card identity/history/schedule according to documented content-edit policy.
-5. A failed validation or IndexedDB transaction makes no partial changes. v2 import support is not implemented until the milestone is complete and tested.
+5. A failed validation or IndexedDB transaction makes no partial changes. v2 source validation/preview exists; transaction behavior is not browser-verified yet. Selected conflicts are opt-in and use the existing card identity, schedule and review history.

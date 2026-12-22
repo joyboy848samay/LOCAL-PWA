@@ -163,18 +163,19 @@ function prepareIncomingCard(raw,concept,existing,schemaVersion=1,usedIds=new Se
 }
 export function previewImport(data,existingConcepts,existingCards){
  const errors=validateImport(data).errors;
- if(errors.length)return{errors,newCards:[],duplicates:[],conflicts:[],concepts:[],newConcepts:[],existingConcepts:[]};
+ if(errors.length)return{errors,newCards:[],duplicates:[],conflicts:[],conceptConflicts:[],concepts:[],newConcepts:[],existingConcepts:[]};
  const index=new Map(),sourceIndex=new Map(),existingById=new Map();
  for(const card of existingCards){
   existingById.set(card.id,card);
   const concept=existingConcepts.find(x=>x.id===card.conceptId);
   if(concept){index.set(cardFingerprint(card,concept),card);if(card.sourceId)sourceIndex.set(concept.id+'|'+card.sourceId,card);}
  }
- const seen=new Set(),seenSource=new Set(),allocatedIds=new Set(existingById.keys()),newCards=[],duplicates=[],conflicts=[],concepts=[],newConcepts=[],matchedConcepts=[];
+ const seen=new Set(),seenSource=new Set(),allocatedIds=new Set(existingById.keys()),newCards=[],duplicates=[],conflicts=[],conceptConflicts=[],concepts=[],newConcepts=[],matchedConcepts=[];
  for(const raw of data.concepts){
   const pathMatch=existingConcepts.find(x=>normalize(x.domain)===normalize(raw.domain)&&normalize(x.topic)===normalize(raw.topic)&&normalize(x.name)===normalize(raw.name));
   const idMatch=raw.id?existingConcepts.find(x=>x.id===raw.id||x.sourceId===raw.id):null;
   const conceptExisting=idMatch&&normalize(idMatch.domain)===normalize(raw.domain)&&normalize(idMatch.topic)===normalize(raw.topic)&&normalize(idMatch.name)===normalize(raw.name)?idMatch:pathMatch;
+  if(conceptExisting&&(normalize(conceptExisting.explanation)!==normalize(raw.explanation)||JSON.stringify(conceptExisting.relatedConcepts||[])!==JSON.stringify(raw.relatedConcepts||[])))conceptConflicts.push({existing:conceptExisting,incoming:raw});
   const collidingId=raw.id?existingConcepts.find(x=>x.id===raw.id&&!conceptExisting):null;
   const concept={...(conceptExisting??{}),id:conceptExisting?.id??(raw.id&&!collidingId?raw.id:crypto.randomUUID()),sourceId:raw.id??conceptExisting?.sourceId,domain:raw.domain.trim(),topic:raw.topic.trim(),name:raw.name.trim(),explanation:raw.explanation.trim(),relatedConcepts:raw.relatedConcepts??[],updatedAt:Date.now()};
   concepts.push(concept);if(conceptExisting)matchedConcepts.push(concept);else newConcepts.push(concept);
@@ -190,9 +191,16 @@ export function previewImport(data,existingConcepts,existingCards){
    else conflicts.push({existing:old,incoming});
   }
  }
- return{errors:[],newCards,duplicates,conflicts,concepts,newConcepts,existingConcepts:matchedConcepts};
+ return{errors:[],newCards,duplicates,conflicts,conceptConflicts,concepts,newConcepts,existingConcepts:matchedConcepts};
 }
 export function gradeSchedule(schedule,grade,now=Date.now()) {const s={repetitions:0,interval:0,ease:2.5,dueAt:now,lapses:0,lastReviewedAt:null,...schedule};const quality={again:1,hard:3,good:4,easy:5}[grade];if(!quality)throw new Error('Unknown recall grade');let interval,rep=s.repetitions,ease=s.ease,lapses=s.lapses;if(quality<3){rep=0;lapses++;interval=10/1440;}else{rep++;if(rep===1)interval=1;else if(rep===2)interval=6;else interval=Math.max(1,Math.round(s.interval*ease));ease=Math.max(1.3,ease+0.1-(5-quality)*(0.08+(5-quality)*0.02));if(grade==='easy')interval=Math.max(interval+1,Math.round(interval*1.3));if(grade==='hard')interval=Math.max(1,Math.round(interval*1.2));}return{repetitions:rep,interval,ease,dueAt:now+interval*86400000,lapses,lastReviewedAt:now};}
+export function applyCardEdit(card,changes,now=Date.now()){
+ const next={...card,...changes},substantive=['prompt','answer','interaction','knowledgePoints'].some(key=>changes[key]!==undefined&&JSON.stringify(changes[key])!==JSON.stringify(card[key]));
+ if(substantive){next.contentVersion=(card.contentVersion||1)+1;next.schedule={repetitions:0,interval:0,ease:2.5,dueAt:now,lapses:0,lastReviewedAt:null};}
+ else next.schedule=card.schedule;
+ if(next.v2Content){next.v2Content={...next.v2Content,...changes,contentVersion:next.contentVersion||next.v2Content.contentVersion};}
+ return{card:next,substantive};
+}
 export function isNewCard(c){return (c.schedule?.repetitions||0)===0&&(c.schedule?.lapses||0)===0;}
 export function isDueCard(c,now=Date.now()){return !isNewCard(c)&&(c.schedule?.dueAt||0)<=now;}
 export function isOverdueCard(c,now=Date.now()){return isDueCard(c,now)&&(now-(c.schedule?.dueAt||0))>=86400000;}
@@ -208,6 +216,9 @@ export function classifyKnowledgeState(card,reviews=[]){
  const history=reviews.filter(r=>r.cardId===card.id&&reviewKind(r)==='scheduled').sort((a,b)=>a.at-b.at);
  if(!history.length)return'new';
  const recent=history.slice(-3),hardOrAgain=recent.filter(r=>r.grade==='again'||r.grade==='hard').length;
+ if(recent.some(r=>(r.criticalMisconceptionIds||[]).length))return'weak';
+ const omissions=new Map();for(const review of recent)for(const id of review.forgottenEssentialPointIds||[])omissions.set(id,(omissions.get(id)||0)+1);
+ if([...omissions.values()].some(count=>count>=2))return'weak';
  if(recent.at(-1)?.grade==='again'||hardOrAgain>=2)return'weak';
  const successes=history.filter(r=>r.grade==='good'||r.grade==='easy');
  const spaced=successes.length>=3&&successes[0].at<=successes.at(-1).at-14*86400000&&successes.slice(1).every((r,i)=>r.at-successes[i].at>=86400000);
@@ -221,7 +232,7 @@ function pointAssessment(points,rememberedIds=[],misconceptions=[],selectedMisco
  const missed=(points||[]).filter(x=>!remembered.has(x.id)),essentialMissed=missed.filter(x=>x.essential),criticalMissed=(selectedMisconceptionIds||[]).filter(id=>critical.has(id));
  const essentialCount=(points||[]).filter(x=>x.essential).length,essentialRemembered=essentialCount-essentialMissed.length;
  const suggestedGrade=criticalMissed.length?'again':essentialMissed.length?(essentialRemembered?'hard':'again'):(effortless?'easy':'good');
- return{suggestedGrade,rememberedPointIds:(points||[]).filter(x=>remembered.has(x.id)).map(x=>x.id),forgottenPointIds:missed.map(x=>x.id),criticalMisconceptionIds:criticalMissed,optionalOmissions:missed.filter(x=>!x.essential).map(x=>x.id)};
+ return{suggestedGrade,rememberedPointIds:(points||[]).filter(x=>remembered.has(x.id)).map(x=>x.id),forgottenPointIds:missed.map(x=>x.id),forgottenEssentialPointIds:essentialMissed.map(x=>x.id),criticalMisconceptionIds:criticalMissed,optionalOmissions:missed.filter(x=>!x.essential).map(x=>x.id)};
 }
 function optionRows(card){return card.optionRecords||card.options?.map((x,i)=>isObject(x)?x:{id:String(x),text:String(x),legacyIndex:i})||[];}
 function correctOptions(card){return card.correctOptionIds||card.correct||[];}
@@ -232,6 +243,7 @@ export function assessCard(card,response={},options={}){
  const confidence=options.confidence??response.confidence??'unknown',effortless=options.effortless??response.effortless??false;
  if(['active_recall','scenario','artifact'].includes(card.interaction)){
   const points=card.knowledgePoints||[],base=pointAssessment(points,response.rememberedPointIds||[],card.misconceptions||[],response.selectedMisconceptionIds||[],effortless);
+  if(options.timedOut&&base.suggestedGrade==='again'&&!base.criticalMisconceptionIds.length)base.suggestedGrade='hard';
   if(card.interaction==='artifact'&&(response.incorrectEvidenceIds||[]).length)base.suggestedGrade=base.rememberedPointIds.length?'hard':'again';
   return{...base,interaction:card.interaction};
  }
@@ -239,6 +251,7 @@ export function assessCard(card,response={},options={}){
   const components=card.commandData?.components||card.command?.components||[],ids=new Set(response.rememberedComponentIds||[]);
   const points=components.map(c=>({id:c.id,text:c.meaning,essential:c.essential}));
   const base=pointAssessment(points,[...ids],card.misconceptions||[],response.selectedMisconceptionIds||[],effortless);
+  if(options.timedOut&&base.suggestedGrade==='again'&&!base.criticalMisconceptionIds.length)base.suggestedGrade='hard';
   return{...base,interaction:'command',rememberedComponentIds:base.rememberedPointIds,forgottenComponentIds:base.forgottenPointIds};
  }
  if(card.interaction==='mcq_single'||card.interaction==='mcq_multi'){
@@ -282,7 +295,7 @@ export function assessCard(card,response={},options={}){
 export function selectSessionCards(cards,{mode='smart',size=10,now=Date.now(),scope={}}={}){
  const allowed=new Set(),unique=[];
  for(const card of cards){if(!card?.id||allowed.has(card.id))continue;allowed.add(card.id);if(scope.conceptId&&card.conceptId!==scope.conceptId)continue;if(scope.domain&&normalize(card.domain)!==normalize(scope.domain))continue;if(scope.topic&&normalize(card.topic)!==normalize(scope.topic))continue;unique.push(card);}
- const pool=unique.filter(card=>mode==='due'?isDueCard(card,now):mode==='weak'?isWeakCard(card,scope.reviews||[]):mode==='new'?isNewCard(card):true);
+ const pool=unique.filter(card=>mode==='due'?isDueCard(card,now):mode==='weak'?isWeakCard(card,scope.reviews||[]):mode==='new'?isNewCard(card):mode==='smart'?isDueCard(card,now)||isWeakCard(card,scope.reviews||[])||isNewCard(card):true);
  const priority=card=>{const due=isDueCard(card,now),relearning=card.schedule?.state==='relearning'||((card.schedule?.repetitions||0)===0&&(card.schedule?.lapses||0)>0);if(isOverdueCard(card,now))return 0;if(due&&relearning)return 1;if(due)return 2;if(isWeakCard(card,scope.reviews||[]))return 3;if(isNewCard(card))return 4;return 5;};
  pool.sort((a,b)=>priority(a)-priority(b)||(a.schedule?.dueAt||Infinity)-(b.schedule?.dueAt||Infinity));
  const limit=size==='all'?Infinity:Math.max(1,Math.floor(Number(size)||10)),result=[];

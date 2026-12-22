@@ -2,10 +2,11 @@
 
 ## Latest local engineering verification
 
-- `npm test` — PASS, exit 0: syntax checks, 28 Node tests, 6 Python static tests.
-- `npm run build` — PASS, exit 0: copied 8 static PWA assets to `dist/`.
-- Tests cover v1/v2 import validation, structured interaction references, duplicate/conflict safety, backup compatibility, timer defaults, knowledge-state thresholds, priority-tier session selection, subjective/objective scoring, partial responses and expiration omissions.
-- Static checks cover project-relative PWA paths, IndexedDB v3/index declarations, safe text rendering, Pages workflow, session setup, immersive shell, mobile width cap, reduced motion and overflow prevention.
+- `npm test` — PASS, exit 0: syntax checks, 30 Node tests, 6 Python static tests.
+- `npm run build` — PASS, exit 0: copied 9 static PWA assets to `dist/`.
+- Tests cover v1/v2 import validation, concept/card conflict safety, substantive edit policy, structured interaction references, backup compatibility, timer defaults, knowledge-state thresholds, priority-tier session selection, subjective/objective scoring, partial responses and expiration omissions.
+- Static checks cover project-relative PWA paths, IndexedDB v3/index declarations, safe text rendering, Pages workflow, session setup, immersive shell, mobile width cap, reduced motion, overflow prevention and Progress screen structure.
+- The Progress screen now reports period review count, concepts revised, recorded recall time, a compact activity chart, current library totals, per-domain New/Developing/Strong/Weak counts and frequently forgotten points. These totals are derived from local review history; they are not a retention guarantee.
 
 These checks ran locally on the development workspace. They are not a GitHub Actions result. Branch `codex/recall-product-spec` has no workflow run because the existing Pages workflow is configured for pushes to `main` only. No changes have been deployed.
 
