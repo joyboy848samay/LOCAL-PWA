@@ -12,11 +12,15 @@ IndexedDB database `recall-local`, version 2; object stores: `concepts`, `cards`
 - Additive, versioned changes; validate before writes; atomic IndexedDB transactions; failure rolls back. Backups are versioned and restorable.
 - Knowledge package schemas do not contain a learner's schedule/history. Full backup is a distinct, explicit personal-data format.
 
+## Current additive migration in the development batch
+
+The current working source has `DATABASE_VERSION = 3` (from existing v2). `onupgradeneeded` ensures the five existing stores and adds indexes only: concepts by domain and domain/topic; cards by concept, due timestamp, and interaction; reviews by card/time and time; sessions by start time. Existing records and stores are not rewritten or cleared. Service-worker shell cache is versioned separately to v3. This source edit passed static tests/build, but real browser IndexedDB upgrade/transaction behavior is not yet verified because this environment could not start a local preview server. A populated-v2 browser migration test remains required before this migration can be called verified.
+
 ## Staged implementation strategy
 
-1. Verify source model and representative fixtures only; do not inspect/upload user-device content. Add v2-shaped examples and v1 regression fixtures.
-2. Add schema-aware normalization readers. v1 packages map to the current domain model; missing v2-only knowledge points stay absent/unknown, not synthesized.
-3. Bump IndexedDB version only when additive fields/stores are ready. Upgrade `onupgradeneeded` must preserve all current records and stores. Store review assessment as nullable/versioned fields and mark old evidence `legacy`/unknown rather than inventing it.
+1. Completed: inspect source model and representative fixtures; add v2-shaped examples and v1 regression fixtures. No user-device data is accessed.
+2. Completed in working source: v1 and v2 validation/normalization. Missing v2-only evidence remains absent; existing card schedules are preserved.
+3. Implemented index-only DB v2→v3 upgrade. Pending browser verification against a populated v2 database. Future review fields must be additive/nullable; old evidence stays legacy/unknown.
 4. Add scheduler identity/version field. While npm is blocked, leave current SM-2 state unchanged. After TS-FSRS install/browser verification, initialize new cards with FSRS. For already-reviewed cards, retain prior state and history and use a documented conservative migration (e.g., explicit reset to New only with confirmation/backup, or retain legacy scheduler until fresh evidence); don't invent conversion. If historical replay is supported, test exact review replay from stored ratings/timestamps and explain limitations; only replay when inputs are complete and semantics match.
 5. Add contentVersion and stable knowledge point IDs. Substantive edits preserve review logs, increment version, and follow an explicit reset policy; non-substantive edits keep scheduling. Old card content version may be labeled legacy. No history erasure.
 6. Add schema v2 validator/import plan with v1 still accepted. Assign stable local IDs for absent IDs; preserve IDs on update. Duplicate and conflict classification is explicit; replacement keeps identity/history and doesn't silently overwrite.
@@ -25,7 +29,6 @@ IndexedDB database `recall-local`, version 2; object stores: `concepts`, `cards`
 
 ## Pending decisions with evidence
 
-- DB target version should be next sequential version after inspection; not preselected here.
 - FSRS migration blocked by npm registry proxy. No existing schedule is converted until install/build/test and a safe policy are verified.
 - Incomplete historical assessment is left unknown. Additional user-visible policy is not needed if preserving legacy state is possible; destructive reset is not approved.
 - If a migration cannot be fully atomic or a backup cannot validate, abort and leave existing data untouched.

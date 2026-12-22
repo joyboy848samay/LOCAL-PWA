@@ -52,6 +52,20 @@ Allow per-card override, disable, and fixed duration. On expiry: reveal referenc
 
 Session elapsed and recall countdown are independent. Both run while answering; only session time during feedback/rating; both pause on pause/background. Use timestamp deadlines/remaining time, not interval callback counts. Expiry is idempotent. Preserve response state across suspension; do not charge answer time during feedback reading. Document that browsers may delay lifecycle callbacks and cannot guarantee detection of abrupt termination; timestamps recover elapsed time on next launch.
 
+## Implemented deterministic foundation (source batch)
+
+`model.js` now exposes the assessment and selection primitives; the current UI has not yet integrated them.
+
+- Adaptive recall defaults are exactly the table above. A card override is clamped to 5–600 seconds; settings may disable the timer or supply a fixed duration.
+- Point assessment: a selected critical misconception suggests Again. Missing every essential point suggests Again; missing some but recalling at least one suggests Hard. Recalling all essential points suggests Good; selecting effortless recall makes it Easy. Optional omissions do not block Good.
+- Objective MCQ: incorrect selections suggest Again; missed correct answers suggest Hard if any correct answer was selected (or expiry occurred), otherwise Again; a fully correct guess suggests Hard; fully correct confident recall suggests Good/Easy. For multi-select, choosing an incorrect option always suggests Again.
+- Fill blank and matching: any wrong placement/relationship suggests Again; partial completion with at least one correct item suggests Hard; empty expiry suggests Hard; complete correct work suggests Good/Easy.
+- Sequence: evaluate declared before/after constraints, not fixed absolute positions. A violated constraint suggests Again if none were satisfied, otherwise Hard; incomplete ordering suggests Hard when some relationships were satisfied or the timer expired.
+- Smart queue tiers are overdue by at least 24 hours, due relearning, other due, weak, then new. Topic interleaving occurs within a tier, so it cannot move new content ahead of scheduled reviews. Modes filter by due/weak/new. Duplicate IDs are omitted, scope filters apply first, and the queue returns the available count up to 5/10/20/all.
+- Knowledge state uses scheduled review records only (`reviewKind` absent is legacy scheduled). No qualifying history is New. Latest Again or at least two Hard/Again results among latest three is Weak. Strong requires at least three Good/Easy scheduled results spanning 14 days, with at least one day between each and the latest three successful; otherwise reviewed cards are Developing. Additional practice does not establish strength. A separate scheduler-lapse/ease fallback can mark a card weak in queue selection.
+
+These thresholds are conservative product implementation choices, not validated claims about human retention. They are deterministic and covered by unit tests. App-level persistence of the assessment evidence and user-selected final grade remains to be integrated.
+
 ## Existing limitations and pending verification
 
 Current review evidence lacks the approved suggested/final distinction and structured point outcomes. Existing app routes are not the approved four-nav set; there are no validated FSRS or strength states. Browser IndexedDB migration/transaction testing, all-template UI checks, and physical Android acceptance for this design remain pending.

@@ -4,8 +4,8 @@
 
 - `index.html`: HTML shell, viewport/meta, relative CSS/JS/manifest links.
 - `app.js`: current Home/Review/Library/Import/Settings views, actions, templates, timers, safe DOM text rendering.
-- `model.js`: schema v1 categories/interactions and validation, duplicate/import preview, SM-2-style schedule, session selection, backup validation, timer arithmetic.
-- `storage.js`: IndexedDB v2 open/upgrade, concept/card/review/session/settings CRUD, atomic import/restore.
+- `model.js`: v1/v2 bounded validation and compatibility projections; legacy SM-2-style scheduling; deterministic assessment, strength, timer-default and priority-tier session-selection primitives. FSRS remains blocked pending package verification.
+- `storage.js`: IndexedDB v3 open/upgrade, concept/card/review/session/settings CRUD, atomic import/restore; upgrade adds indexes and preserves the five existing stores.
 - `styles.css`: current responsive styling; actual app/page max widths are 1100/760px and need target correction after reproducing layout.
 - `sw.js`: app-shell cache/fallback, relative Pages paths.
 - `manifest.webmanifest`, `icon.svg`: install metadata/assets.
@@ -13,7 +13,7 @@
 - `.github/workflows/pages.yml`: test/build and GitHub Pages deployment.
 - `tests/model.test.js`: domain/schema/session/scheduler tests.
 - `tests/test_static.py`: static/offline/path checks.
-- `docs/example-cards-v1.json`: sample for all 11 legacy/current interaction identifiers.
+- `docs/example-cards-v1.json`: sample for all 11 legacy/current interaction identifiers. `docs/example-cards-v2.json`: structured sample for nine approved v2 interactions.
 
 ## Authoritative product documentation
 
