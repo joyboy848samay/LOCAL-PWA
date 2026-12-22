@@ -42,6 +42,10 @@ jobs:
         with:
           path: site
   deploy:
+    # GitHub's github-pages environment allows the protected main branch only.
+    # Development pushes build and verify the combined artifact, while the
+    # actual Pages deployment runs from main or a main-branch dispatch.
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
