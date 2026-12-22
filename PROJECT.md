@@ -1,37 +1,26 @@
-# Recall product and architecture
+# Recall project
 
-## Purpose
-Recall is a personal, offline-capable PWA that turns structured knowledge extracted from learning conversations into independently scheduled revision cards. It is not an AI client: ChatGPT generates JSON outside the app, and the app imports that data locally.
+## Purpose and constraints
 
-## Requirements and milestone sequence
-1. Foundation (implemented): versioned concept/card schema, safe JSON import preview, duplicate/conflict detection, local database, backup/restore, review scheduling.
-2. Daily loop (implemented in source): action dashboard, due/new/weak/mixed sessions, per-card and session deadlines, session recovery, library browsing/search/edit/delete.
-3. Acceptance (in progress): verification on GitHub Pages and Android after each release; automated regression coverage for storage and interaction views remains in progress.
+Recall is a personal local-first learning PWA for retaining practical/technical knowledge through active recall, spaced review, interactions, feedback, point assessment and targeted practice. No backend, accounts, sync, AI API, native app, or competitive mechanics. Knowledge is stored in browser IndexedDB and is offline-capable after initial installation. Deployment remains static GitHub Pages.
 
-Acceptance criteria: data remains in IndexedDB; import never executes supplied content; each card has its own schedule; timed sessions recover by timestamp; export and validated restore are available; static Pages build remains deployable.
+## Approved target
 
-## Architecture
-- Plain HTML/CSS and JavaScript ES modules. No third-party runtime dependency or backend.
-- model.js: schema validation, duplicate classification, session selection and scheduler.
-- storage.js: IndexedDB adapter, transactional import/review/restore. Database recall-local, version 2; stores concepts, cards, reviews, sessions, settings. The previous feasibility database is left untouched.
-- app.js: mobile views, interaction templates and user actions. Untrusted strings enter the DOM as text nodes; no imported markup is interpreted.
-- sw.js: cache-first static app shell. Paths are relative to /LOCAL-PWA/.
-- GitHub Actions builds dist/ with Python stdlib and deploys through the existing Pages workflow.
+Authoritative approved product and design requirements are in `docs/design/PRODUCT_SPECIFICATION.md`, `docs/design/UI_AND_CARD_DESIGN.md`, `docs/design/SCREEN_DESIGN.md`, `docs/design/LEARNING_ENGINE.md`, and `docs/design/JSON_SCHEMA.md`. The implementation and data plans are `docs/engineering/IMPLEMENTATION_PLAN.md` and `docs/engineering/MIGRATION_PLAN.md`; planned acceptance is `docs/engineering/ACCEPTANCE_TESTS.md`.
 
-## Card schema v1
-Top-level JSON: { "schemaVersion": 1, "concepts": [...] }. Each concept has domain, topic, name, explanation, optional relatedConcepts, and a non-empty cards array.
+Nine interaction redesigns are approved: Conceptual Recall, Command, single MCQ, multi MCQ, Fill Blank, Sequence, Matching, Scenario, Artifact. Keep internal identifiers compatible. Short-answer and diagram are deferred legacy interactions; preserve them. Product scope includes Home, Library, Import, Progress, Settings, session setup/full-screen review/summary, schema v2 with v1 compatibility, timers, assessment, knowledge strength and backup.
 
-Each card has category, interaction, prompt, and answer. Optional fields: explanation, code, options, correct, acceptedAnswers, steps, pairs, nodes, edges, recallSeconds (5–600). Card fields are bounded and validated. Category describes what knowledge is tested; interaction describes its response template.
+## Verified current architecture (remote main at audit)
 
-Categories: definition, purpose, mechanism, technical_detail, command, artifact, comparison, sequence, practical_application, misconception, interpretation.
-Interactions: active_recall, short_answer, command, mcq_single, mcq_multi, fill_blank, sequence, matching, diagram, scenario, artifact.
+Plain HTML/CSS and JavaScript ES modules; no runtime dependencies. `model.js` contains schema v1 validation, session selection and SM-2-style scheduler. `storage.js` uses IndexedDB `recall-local` version 2 and stores concepts/cards/reviews/sessions/settings. `app.js` implements current four views (Home, Review, Library, Import) and Settings. `styles.css` currently has `.app` max-width 1100px and `.page` max-width 760px; reproduce the desktop-like revision layout before changing. `sw.js` caches the static app; `scripts/build.py` builds relative-path `dist`; `.github/workflows/pages.yml` runs tests/build and deploys Pages.
 
-See docs/example-cards-v1.json for all supported interactions. Prompt, answer, explanation, labels and code are plain text. No HTML, script, or executable fields are supported.
+Current package: Node check + model tests + Python static tests; no dependencies. Current scheduler is not FSRS. Current import is schemaVersion 1. Current app is a foundation, not compliant with all approved target screens/interactions.
 
-## Scheduling decision
-Use a small SM-2-style scheduler, with Again/Hard/Good/Easy mapped to quality 1/3/4/5. It maintains repetition count, interval, ease (minimum 1.3), lapses and due timestamp independently for every card. Again resets repetitions, increments lapses and schedules a 10-minute corrective revisit; successful recall starts at one day, then six days, then ease-adjusted intervals. Easy modestly lengthens the interval.
+## Verification / migration boundaries
 
-This is a transparent, established family of spaced-repetition scheduling, chosen to avoid a dependency and keep local migration simple. This exact parameterization is not claimed optimal or equivalent to modern FSRS. Structured correctness feedback is shown, but the user supplies a recall rating; recognition does not silently count as free recall.
+Environment has Node 24.22.3, npm 11.19.1, Python 3.12.14 and Git 2.56.1. Npm registry access fails via unavailable proxy; connector can inspect public GitHub source. `ts-fsrs` repository source reports v6.0.1, MIT and browser ESM, but published npm tarball/install/browser bundle cannot be verified. Keep SM-2 state and document this scheduler blocker; implement other requirements without claiming FSRS. Existing DB v2 and schema v1 remain compatibility baselines. No data reset or unvalidated FSRS conversion.
 
-## Local data and limitations
-IndexedDB persists knowledge, schedules, logs, sessions and settings. Browser storage is profile/device-local, may be removed by user action or browser pressure, and does not sync. Recall requests persistent storage when supported but cannot guarantee a browser grant. Backups are portable JSON; restore validates before a single read-write transaction replacing Recall stores.
+## Commands
+
+- `npm test`
+- `npm run build`

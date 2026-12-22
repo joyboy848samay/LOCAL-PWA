@@ -1,34 +1,35 @@
 # Status
 
-Updated: 2026-12-21
+Updated: 2026-12-22
 
-## Current milestone
-Personal knowledge retention PWA foundation is implemented and deployed through the existing GitHub Pages pipeline.
+## Current stage
 
-## Implemented
-- Versioned concept/card schema and bounded JSON validation for 11 interactions.
-- Import paste/file, preview, exact duplicate detection, conflict replacement preserving schedule, transaction commit.
-- IndexedDB v2 concepts/cards/reviews/sessions/settings.
-- Dashboard with due/new/weak/mixed sessions; library search, concept detail, related concepts, edit/delete.
-- Active recall, typed/command, MCQ, fill blank, sequence, matching, diagram, scenario and artifact templates.
-- Per-card reveal timer and independent timestamp-based session timer/recovery.
-- Per-card SM-2-style schedule, corrective feedback and Again/Hard/Good/Easy ratings.
-- Full JSON backup export and validation before atomic restore.
-- Static Pages build with project-relative app and service-worker paths.
+The complete approved product requirements (both prompt parts) and implementation/migration/acceptance plans are documented. App implementation has not yet started for this finalized design. Existing app source is a foundation that must be preserved and incrementally brought into compliance.
+
+## Existing functionality verified from remote source
+
+Plain JS/CSS PWA, schema v1, IndexedDB v2 (concepts/cards/reviews/sessions/settings), safe JSON import preview and persistence, current four-view navigation, current interaction templates for all 11 identifiers, basic session timers/recovery, SM-2-style scheduler, backup/restore and Pages workflow. Existing knowledge schema/scheduler and DB are compatibility baselines.
+
+## Next implementation work
+
+1. Push documentation milestone and verify Actions.
+2. Begin the mobile shell and target routes; the wide layout root cause is documented from live measurements.
+3. Implement additive schema/model/persistence changes, v1 compatibility and structured assessments.
+4. Implement session/timers/queue/strength and nine approved interaction redesigns; preserve short-answer/diagram.
+5. Implement hierarchical library, import v2/backup/progress/settings and verify migrations.
+
+## Blockers and limitations
+
+- Npm registry unavailable because the environment cannot connect to proxy port 8080. `ts-fsrs` GitHub source v6.0.1/MIT/browser ESM was inspected, but registry publication/install/tarball/bundle/build cannot be verified. Keep current scheduler and proceed with non-scheduler work; don't claim FSRS. Resume scheduler feasibility when registry access is available.
+- Local workspace has no `.git`; repo access/push via GitHub integration is available. Preserve `main` and use a safe branch/commit workflow if connector supports it.
+- Current source max widths conflict with target ~480px. Live diagnosis is complete; code fix and mobile viewport matrix remain pending.
+- New design has not been verified in browser or on Android. Prior Android feasibility applied to the earlier shell only.
 
 ## Verification
-- Automated: 12 Node domain tests, 5 Python static checks and JS syntax checks pass.
-- npm run build succeeds and copies 8 PWA assets.
-- GitHub Actions test, build and Pages deployment succeeded for the current code; the status-only documentation refresh is being published.
-- Live browser loaded the Pages app, imported the 11-card example, showed the library, resumed a session, revealed an answer and advanced on Good. The dashboard due/new correction is automated-tested and deployed; its final Home view was not reopened after that correction.
-- Physical Android acceptance for this knowledge app has not been done. Earlier ten tests applied to the feasibility shell.
 
-## Known limitations
-- SM-2-style variant is intentionally simple; interval parameters are not claimed optimal.
-- Browser runtime IndexedDB transaction/migration tests are not automated in Node.
-- Card/category editing covers prompt, answer, explanation and category; structured MCQ choices and diagram edges are edited by re-import.
-- Backup is plain JSON; browser storage can still be cleared by browser/device policy.
-- Automated tests cover domain/storage contracts and static paths; not every UI template has been manually exercised in a browser.
-
-## Next
-Ask the user to perform the Android acceptance checklist in TESTING.md. Fix any reported issues, then continue application milestones.
+- Product docs/plans and maps: complete locally; remote push/checkpoint pending.
+- `npm test`: passed (12 Node tests, 5 Python static checks, syntax checks).
+- `npm run build`: passed (8 static PWA files copied to `dist/`).
+- Live Pages layout inspection: passed as a reproduction/diagnostic, not target acceptance. Current session remains non-immersive; mobile viewport matrix pending.
+- Latest previously observed Pages run for old code/docs: `50922274420`, success; it is not verification of this target design.
+- Android acceptance: pending for target product.

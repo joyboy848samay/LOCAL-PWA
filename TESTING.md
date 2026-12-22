@@ -1,29 +1,20 @@
 # Testing and acceptance
 
-## Automated verification
+## Existing implementation baseline (previously recorded)
 
-Latest commands run locally and successfully:
-- npm test — 12 Node domain tests pass, then 5 Python static checks pass. This also runs node --check on app.js, model.js and storage.js.
-- npm run build — passed; dist contains 8 app shell/module assets.
+Remote `main`'s previous check record reports `npm test` passed 12 Node domain tests and 5 Python static tests, and `npm run build` passed with 8 PWA assets. That record describes the prior foundation only. Fresh baseline commands for this design stage are pending and will be recorded here with actual output/results.
 
-GitHub Actions run 50921566090 for commit d37df61f45a896acaee5eb52b091478edcb36051 completed successfully. It ran npm test, npm run build, uploaded the Pages artifact and deployed it.
+## Target product acceptance
 
-Unit checks cover JSON schema/malformed data, all interaction schemas, duplicate/conflict handling, schedule grades, mixed session selection, new-vs-due distinctions, timer arithmetic, example JSON and backup validation. Static checks cover IndexedDB transactions, safe text nodes, app shell assets and project-relative Pages paths.
+`docs/engineering/ACCEPTANCE_TESTS.md` is the planned test matrix for the approved target. It is not evidence of implementation or test success. Add the command, browser/device, expected and actual outcome, pass/fail, and issue for each executed case.
 
-Live browser checks performed before the final dashboard-only correction: deployed app load, example file import preview and commit, concept/library view, session resume, answer reveal, Good rating and advance. The final dashboard distinction passed automated tests and is on the successfully deployed commit, but its live Home view was not reopened after that final change.
+## Android manual acceptance
 
-## Android acceptance checklist
+After verified deployment, the product owner should test installation/start/offline; all four navigation routes; 320–430px readability and keyboard; import v1/v2 and data persistence; nine redesigned interactions plus short-answer/diagram compatibility; timers/pausing/background recovery; session summary and targeted practice; library search/edit/delete/history; progress and settings; backup/restore/data deletion; offline update behavior. Do not mark physical tests passed until the owner reports results.
 
-Open the deployed app at https://joyboy848samay.github.io/LOCAL-PWA/ in Android Chrome and verify:
-1. Home, Review, Library, Import navigation and responsive layout.
-2. Import example JSON, inspect preview, confirm, reload and check persistence.
-3. Try every card interaction; reveal answers and rate Again/Hard/Good/Easy.
-4. Confirm card timeout reveals without forcing a failure rating.
-5. Pause, background, close/reopen and resume a timed session.
-6. Search, edit and delete concepts/cards; confirm deletion and history cleanup.
-7. Export backup, modify data, restore backup, and confirm schedules/history.
-8. Install the PWA, switch to airplane mode, reopen and use local data.
-9. Confirm browser restart persistence; note clearing site data removes data.
-10. Check phone keyboard, dark appearance, safe areas and touch targets.
+## Fresh baseline in documentation milestone
 
-The user has not yet completed these tests for the knowledge app. The earlier ten tests were against the feasibility shell.
+- `npm test` — PASS, exit 0. `node --check` passed for `app.js`, `model.js`, `storage.js`; all 12 Node domain tests passed; all 5 Python static checks passed.
+- `npm run build` — PASS, exit 0. Build copied 8 static PWA files to `dist/`.
+- Live deployed-page check — at 1212×799 CSS px, active review measured `.app` 1100px and `.page`/review card 760px; brand/footer/bottom nav remained. This reproduces the desktop-like/ordinary-shell issue and diagnoses shared shell/width constraints. It is not verification of the target redesign or mobile viewport matrix.
+- FSRS feasibility — shell `curl` to npm registry failed connecting to proxy port 8080; metadata query stalled. GitHub source metadata was inspected only. No dependency was installed and no FSRS integration was built.
