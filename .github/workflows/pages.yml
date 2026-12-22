@@ -38,6 +38,12 @@ jobs:
         run: npm run build
       - name: Assemble one production and preview site artifact
         run: python3 preview-source/scripts/assemble_pages.py --production production/dist --preview preview-source/dist --output site
+      - name: Install temporary Playwright browser verifier
+        run: npm install --no-save --package-lock=false playwright@1.66.1
+      - name: Install Chromium for offline path verification
+        run: npx playwright install --with-deps chromium
+      - name: Verify combined site paths, storage isolation and offline launch
+        run: node preview-source/tests/browser/verify_pages.mjs site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
