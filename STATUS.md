@@ -21,7 +21,7 @@ Preview build output has its own IndexedDB name (`recall-preview`), service-work
 
 ## Verification
 
-- JavaScript syntax checks and Python static tests (7) pass locally. `npm test` and `npm run build` are blocked locally by missing `ts-fsrs` and `esbuild` packages (`ERR_MODULE_NOT_FOUND`); Actions must verify installed package and bundled runtime before this is engineering verified.
+- JavaScript syntax checks and Python static tests (7) pass locally. `npm test` and `npm run build` are blocked locally by missing `ts-fsrs` and `esbuild` packages (`ERR_MODULE_NOT_FOUND`); Actions run 40 exposed an adapter field-name mismatch (`due` vs v6 `dueAt`); corrected in a follow-up commit. Re-run must verify installed package and bundled runtime before engineering verification.
 
 - `npm test`: PASS, 30 Node tests and 7 Python static tests.
 - `node --check tests/browser/verify_pages.mjs`: PASS.
