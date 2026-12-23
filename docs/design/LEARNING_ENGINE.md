@@ -11,20 +11,25 @@ Use structured correctness for objective interactions and guided points for Conc
 
 No universal percentage threshold or exact text comparison for conceptual answers. Speed alone cannot establish correctness. Correct guesses on recognition tasks need not merit Good. Manual override is always available. Assessment must be deterministic per card type and tested; response presentation and correctness are distinct.
 
-## Scheduler feasibility and decision
+## Spaced repetition implementation
 
-FSRS is approved as preferred subject to feasibility. Target desired retention is 90%. Use difficulty, stability and retrievability where supported, and New/Learning/Review/Relearning lifecycle. Preserve review history, relearn forgotten cards, exclude reading, abandoned questions and paused sessions from completed reviews, distinguish immediate extra practice, avoid artificially inflated memory strength, don't reset on missed days, and run all calculations locally. Learning/relearning step values must be based on the selected implementation.
+### Implemented technical choice
 
-### Evidence gathered
+The development branch now uses maintained `ts-fsrs` 6.0.1, MIT licensed, configured for FSRS-7 with desired retention `0.9` and fuzz disabled for reproducible scheduling. The dependency defaults to explicit learning steps `1m`, `10m` and relearning step `10m`; maximum interval remains the library default. Again/Hard/Good/Easy map directly to the library Rating enum. FSRS schedules each card independently and exposes its state, difficulty, stability, due timestamp, repetitions and lapses. Recall stores a JSON-safe FSRS card snapshot on the card schedule.
 
-- The `main` baseline uses a small SM-2-style scheduler in `model.js`; the development branch has additive IndexedDB v3 indexes and retains existing SM-2 card state. Existing state is not FSRS.
-- Environment: Node v24.22.3, npm 11.19.1, Python 3.12.14, Git 2.56.1. No `node_modules`.
-- Shell request to `https://registry.npmjs.org/ts-fsrs/latest` failed immediately: could not connect to configured proxy port 8080. A prior `npm view` query stalled and was interrupted. Published npm package/version/tarball, registry installation, published bundle size and install/build compatibility cannot be verified here.
-- GitHub connector could inspect public `open-spaced-repetition/ts-fsrs`: current source package manifest reports `ts-fsrs` 6.0.1, MIT, ESM/CJS exports, `sideEffects:false`, versions FSRS-3/4/4.5/5/6/7, Node >=24, and default scheduler FSRS-7 with desired retention configuration. Maintainer README supports `desiredRetention: 0.9`, learning/relearning steps, and estimates from memory state. This is source metadata, not confirmation of the npm publication or an installed browser build.
+The existing static build remains in place. `scripts/build-fsrs.mjs` uses esbuild 0.25.12 to bundle only `fsrs-adapter.js` and the FSRS dependency graph as a local browser ESM asset. The generated `dist/fsrs-adapter.js` is precached by the service worker; runtime scheduling has no CDN or external-network requirement. Source modules use Node ESM for deterministic tests.
 
-### Decision
+### Legacy scheduler migration
 
-Do not claim FSRS is integrated. Do not write or label a custom algorithm FSRS. The published package cannot be installed/verified from this environment because the package-registry proxy is unavailable. Preserve the working SM-2 scheduler while implementing independent assessment/UI/session functionality. Treat the scheduler switch as a tracked blocker. When registry access is available, pin and install the verified package, inspect the published tarball and dependency graph, measure production bundle impact, test browser/offline behavior and deterministic schedules, then decide. If unavailable at product release, clearly report and retain SM-2 rather than substitute an unverified algorithm.
+No IndexedDB version bump or bulk rewrite is needed: card schedule records are extensible and the existing due-time index remains valid. Review logs are not deleted or rewritten. On the next scheduled review of a legacy card, Recall replays chronologically only scheduled historical ratings whose `cardVersion` matches the current card version. Legacy records without a version are replayed only for version 1 cards. Additional-practice records and reviews from old card versions are excluded. The current user rating is then applied at the actual review timestamp. The pre-FSRS schedule object is retained under `legacySchedule` for recovery/audit.
+
+If eligible history is absent, Recall starts the FSRS state from a new card and applies the current rating; it does not invent stability or difficulty from SM-2 ease/interval. The old due timestamp remains active until that card is next reviewed. Substantive card edits already reset the live schedule and increment `contentVersion`, so old-content history is not replayed into the new card state. Review history remains intact.
+
+Immediate retries and standalone “Practice weak knowledge” sessions are marked additional and do not update FSRS. Scheduled Again uses the library’s relearning transition. Missed days are passed as elapsed time by the FSRS card/review timestamps rather than resetting progress.
+
+### Verification status
+
+The former Chromium smoke test failed because its import map did not cover the library’s package subpaths and masked module-load errors as a timeout. The replacement imports Recall’s bundled adapter through the service worker with network disabled and reports module errors directly. Node tests exercise deterministic output, migration replay/version filtering, ratings, missed days, relearning, long-term success/forgetting and additional-practice isolation. CI and bundle verification are pending; this section describes implementation and intended checks, not a passing result until the Actions run is recorded.
 
 ## Session generation
 

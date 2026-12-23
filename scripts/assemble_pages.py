@@ -20,7 +20,8 @@ def replace_once(path: Path, pattern: str, replacement: str, label: str) -> None
 def assemble(production: Path, preview: Path, output: Path) -> None:
     required = {"index.html", "styles.css", "app.js", "model.js", "storage.js", "sw.js", "manifest.webmanifest", "icon.svg"}
     for label, directory in (("production", production), ("preview", preview)):
-        missing = sorted(name for name in required if not (directory / name).is_file())
+        needed = required | ({"fsrs-adapter.js"} if label == "preview" else set())
+        missing = sorted(name for name in needed if not (directory / name).is_file())
         if missing:
             raise ValueError(f"{label} build is missing: {', '.join(missing)}")
 

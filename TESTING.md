@@ -46,3 +46,14 @@ The latest development branch code commit is `e34ceafa2652ba464b326c3c9705ae8ceb
 ## Android manual acceptance
 
 After a verified deployment, the product owner should test install/start/offline; four navigation routes; 320–430px readability and keyboard; v1/v2 import; persistence; each approved interaction; deferred legacy compatibility; timers/background recovery; session summary; library/search/edit/delete/history; progress/settings; backup/restore/deletion; and offline update behavior. Do not mark physical tests passed until the owner reports results.
+
+
+## FSRS integration verification — development branch
+
+- Dependency source: `ts-fsrs@6.0.1` (MIT) and `esbuild@0.25.12`; previous GitHub Actions installation of both registry packages is verified.
+- `npm test` now includes the existing model suite and `tests/fsrs.test.js` for deterministic FSRS-7 output, current-version history replay, additional-practice exclusion, missed days, relearning, and long-term simulations.
+- `npm run build` now bundles `fsrs-adapter.js` and its dependency graph into `dist/fsrs-adapter.js`; the service worker precaches the bundled module.
+- Chromium verification imports the generated local module through the service worker while network access is disabled and surfaces import errors immediately.
+- Workspace verification: JavaScript syntax checks pass; Python static suite passes (7 tests). `npm test` fails before test execution with `ERR_MODULE_NOT_FOUND: Cannot find package 'ts-fsrs' imported from /workspace/fsrs-adapter.js`. `npm run build` copies 10 static files, then fails with `ERR_MODULE_NOT_FOUND: Cannot find package 'esbuild' imported from /workspace/scripts/build-fsrs.mjs`. The workspace has no `node_modules` and its npm registry access is unavailable.
+- GitHub Actions verification is pending for this change. No successful FSRS runtime, browser, bundle, or offline result is claimed yet.
+- Main and the production deployment were not changed.

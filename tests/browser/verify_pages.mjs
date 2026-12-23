@@ -47,6 +47,7 @@ try{
   await page.reload({waitUntil:'domcontentloaded'});
   await page.getByRole('heading',{name:/Recall|Keep what you learn/}).waitFor();
   assert.equal(new URL(page.url()).pathname,path);
+  if(path==='/preview/'){const fsrs=await page.evaluate(async()=>{try{const {fsrsScheduleReview}=await import('./fsrs-adapter.js');const x=await fsrsScheduleReview(null,'good',Date.UTC(2026,0,1),[],1);return{dueAt:x.dueAt,version:x.scheduler};}catch(error){return{error:error?.stack||String(error)}}});assert.ok(!fsrs.error,`preview FSRS bundle failed offline: ${fsrs.error}`);assert.equal(fsrs.version,'fsrs-7');assert.ok(fsrs.dueAt>Date.UTC(2026,0,1));console.log('PASS preview FSRS runtime schedules while offline');}
   console.log(`PASS ${path} launches from its service-worker cache while offline`);
   await context.setOffline(false);
  }

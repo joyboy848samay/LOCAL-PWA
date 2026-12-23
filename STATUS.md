@@ -21,6 +21,8 @@ Preview build output has its own IndexedDB name (`recall-preview`), service-work
 
 ## Verification
 
+- JavaScript syntax checks and Python static tests (7) pass locally. `npm test` and `npm run build` are blocked locally by missing `ts-fsrs` and `esbuild` packages (`ERR_MODULE_NOT_FOUND`); Actions must verify installed package and bundled runtime before this is engineering verified.
+
 - `npm test`: PASS, 30 Node tests and 7 Python static tests.
 - `node --check tests/browser/verify_pages.mjs`: PASS.
 - `npm run build`: PASS, 9 static PWA files.
@@ -33,7 +35,7 @@ Preview build output has its own IndexedDB name (`recall-preview`), service-work
 
 GitHub environment protection disallows the development branch as a deployment source. That protection was not weakened. Preview updates therefore require a main-branch push or a `workflow_dispatch` run from `main`; ordinary development pushes verify but do not deploy.
 
-The previous engineering limitation remains: browser ESM scheduling with `ts-fsrs@6.0.1` is unresolved. FSRS was not implemented or added in this deployment task.
+FSRS-7 integration is implemented on the development branch: `ts-fsrs@6.0.1`, desired retention 90%, version-aware legacy history replay, preserved prior schedule snapshots, and bundled local runtime. Node/Chromium/Actions verification is pending. The main branch and production application were not changed.
 
 ## Next
 

@@ -15,13 +15,13 @@ jobs:
         with:
           node-version: 24
       - name: Install temporary browser and FSRS verification tools
-        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 ts-fsrs@6.0.1
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1 ts-fsrs@6.0.1 esbuild@0.25.12
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
       - name: Check JavaScript syntax
-        run: node --check app.js && node --check model.js && node --check storage.js
-      - name: Run model tests
-        run: node tests/model.test.js
+        run: node --check app.js && node --check model.js && node --check storage.js && node --check fsrs-adapter.js
+      - name: Run model and FSRS tests
+        run: node tests/model.test.js && node tests/fsrs.test.js
       - name: Run static tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Build production assets

@@ -1,3 +1,4 @@
+import {fsrsScheduleReview} from './fsrs-adapter.js';
 export const CATEGORIES=['definition','purpose','mechanism','technical_detail','command','artifact','comparison','sequence','practical_application','misconception','interpretation'];
 export const INTERACTIONS=['active_recall','short_answer','command','mcq_single','mcq_multi','fill_blank','sequence','matching','diagram','scenario','artifact'];
 const text=(x,max=20000)=>typeof x==='string'&&x.trim().length>0&&x.length<=max;
@@ -193,7 +194,8 @@ export function previewImport(data,existingConcepts,existingCards){
  }
  return{errors:[],newCards,duplicates,conflicts,conceptConflicts,concepts,newConcepts,existingConcepts:matchedConcepts};
 }
-export function gradeSchedule(schedule,grade,now=Date.now()) {const s={repetitions:0,interval:0,ease:2.5,dueAt:now,lapses:0,lastReviewedAt:null,...schedule};const quality={again:1,hard:3,good:4,easy:5}[grade];if(!quality)throw new Error('Unknown recall grade');let interval,rep=s.repetitions,ease=s.ease,lapses=s.lapses;if(quality<3){rep=0;lapses++;interval=10/1440;}else{rep++;if(rep===1)interval=1;else if(rep===2)interval=6;else interval=Math.max(1,Math.round(s.interval*ease));ease=Math.max(1.3,ease+0.1-(5-quality)*(0.08+(5-quality)*0.02));if(grade==='easy')interval=Math.max(interval+1,Math.round(interval*1.3));if(grade==='hard')interval=Math.max(1,Math.round(interval*1.2));}return{repetitions:rep,interval,ease,dueAt:now+interval*86400000,lapses,lastReviewedAt:now};}
+export async function gradeSchedule(schedule,grade,now=Date.now(),history=[],cardVersion=1) {return fsrsScheduleReview(schedule,grade,now,history,cardVersion); }
+export async function updateScheduleForReview(schedule,grade,now,history=[],cardVersion=1,reviewKind='scheduled'){return reviewKind==='scheduled'?gradeSchedule(schedule,grade,now,history,cardVersion):schedule;}
 export function applyCardEdit(card,changes,now=Date.now()){
  const next={...card,...changes},substantive=['prompt','answer','interaction','knowledgePoints'].some(key=>changes[key]!==undefined&&JSON.stringify(changes[key])!==JSON.stringify(card[key]));
  if(substantive){next.contentVersion=(card.contentVersion||1)+1;next.schedule={repetitions:0,interval:0,ease:2.5,dueAt:now,lapses:0,lastReviewedAt:null};}
@@ -201,7 +203,7 @@ export function applyCardEdit(card,changes,now=Date.now()){
  if(next.v2Content){next.v2Content={...next.v2Content,...changes,contentVersion:next.contentVersion||next.v2Content.contentVersion};}
  return{card:next,substantive};
 }
-export function isNewCard(c){return (c.schedule?.repetitions||0)===0&&(c.schedule?.lapses||0)===0;}
+export function isNewCard(c){return c.schedule?.scheduler==='fsrs-7'?c.schedule.state==='new':(c.schedule?.repetitions||0)===0&&(c.schedule?.lapses||0)===0;}
 export function isDueCard(c,now=Date.now()){return !isNewCard(c)&&(c.schedule?.dueAt||0)<=now;}
 export function isOverdueCard(c,now=Date.now()){return isDueCard(c,now)&&(now-(c.schedule?.dueAt||0))>=86400000;}
 export const ADAPTIVE_RECALL_SECONDS={active_recall:30,command:45,mcq_single:20,mcq_multi:40,fill_blank:40,sequence:45,matching:60,scenario:90,artifact:120,short_answer:45,diagram:60};
@@ -225,7 +227,7 @@ export function classifyKnowledgeState(card,reviews=[]){
  if(spaced&&successes.slice(-3).every(r=>r.grade==='good'||r.grade==='easy'))return'strong';
  return'developing';
 }
-export function isWeakCard(card,reviews=[]){return classifyKnowledgeState(card,reviews)==='weak'||(card.schedule?.lapses||0)>0||(card.schedule?.ease||2.5)<2.2;}
+export function isWeakCard(card,reviews=[]){const legacy=card.schedule?.scheduler!=='fsrs-7';return classifyKnowledgeState(card,reviews)==='weak'||(legacy&&((card.schedule?.lapses||0)>0||(card.schedule?.ease||2.5)<2.2));}
 function pointAssessment(points,rememberedIds=[],misconceptions=[],selectedMisconceptionIds=[],effortless=false){
  if(!points?.length)return{suggestedGrade:'hard',rememberedPointIds:[],forgottenPointIds:[],criticalMisconceptionIds:[],optionalOmissions:[],needsPointData:true};
  const remembered=new Set(rememberedIds||[]),critical=new Set((misconceptions||[]).filter(x=>x.critical).map(x=>x.id));
